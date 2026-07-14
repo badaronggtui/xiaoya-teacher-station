@@ -1,0 +1,16 @@
+[
+  {
+    "id": "u_demo_wang",
+    "name": "王老师",
+    "phone": "13800000000",
+    "school": "阿鲁科尔沁旗扎嘎斯台第二小学",
+    "avatar": "王",
+    "subjects": [
+      "math",
+      "chinese",
+      "science"
+    ],
+    "provider": "mock-wechat",
+    "createdAt": "2026-07-14"
+  }
+]

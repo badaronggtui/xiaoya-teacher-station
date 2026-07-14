@@ -1,0 +1,36 @@
+# ============ 密钥与环境（绝不可入库） ============
+.env
+.env.*
+!.env.example
+.env.local
+.env.*.local
+
+# ============ 依赖与构建产物 ============
+node_modules/
+.next/
+.next-*/
+.next_*/
+.next_bak*/
+.next-bak*/
+.nextbak*/
+
+# ============ 数据库（SQLite 用户库，含真实数据） ============
+*.db
+*.db-journal
+prisma/*.db
+prisma/*.db-journal
+
+# ============ 生成代码（Prisma Client，由 prisma generate 产出） ============
+lib/generated/
+
+# ============ 部署产物 ============
+.vercel
+
+# ============ 临时/日志文件 ============
+nul
+*.log
+
+# ============ 以下源码与配置【务必保留，勿忽略】 ============
+# app/  components/  lib/  prisma/schema.prisma
+# package.json  package-lock.json  next.config.mjs  .env.example  README*
+# （上面仅忽略了特定文件，上述目录/文件默认不会被忽略，此处仅作显式说明）

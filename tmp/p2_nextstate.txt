@@ -1,0 +1,22 @@
+=== .next root ===
+total 76
+drwxr-xr-x 1 Administrator 197121     0 Jul 14 17:23 .
+drwxr-xr-x 1 Administrator 197121     0 Jul 14 17:23 ..
+-rw-r--r-- 1 Administrator 197121    17 Jul 14 17:23 app-build-manifest.json
+-rw-r--r-- 1 Administrator 197121   294 Jul 14 17:23 build-manifest.json
+drwxr-xr-x 1 Administrator 197121     0 Jul 14 17:23 cache
+-rw-r--r-- 1 Administrator 197121    20 Jul 14 17:23 package.json
+-rw-r--r-- 1 Administrator 197121     2 Jul 14 17:23 react-loadable-manifest.json
+drwxr-xr-x 1 Administrator 197121     0 Jul 14 17:23 server
+drwxr-xr-x 1 Administrator 197121     0 Jul 14 17:23 static
+-rw-r--r-- 1 Administrator 197121 57610 Jul 14 17:23 trace
+drwxr-xr-x 1 Administrator 197121     0 Jul 14 17:23 types
+=== key manifests present? ===
+BUILD_ID: MISSING
+required-server-files.json: MISSING
+prerender-manifest.json: MISSING
+routes-manifest.json: MISSING
+app-build-manifest.json: PRESENT (17 bytes)
+export-detail.json: MISSING
+=== server/app pages ===
+api

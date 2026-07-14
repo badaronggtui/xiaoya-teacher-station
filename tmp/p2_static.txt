@@ -1,0 +1,18 @@
+=== node --check ===
+lib/auth.js 语法 OK
+lib/store.js 语法 OK
+=== grep export { upsertUser } ===
+7:export { upsertUser };
+=== .next prod-servable check ===
+BUILD_ID present
+login.html present (prod build OK)
+_not-found
+_not-found.html
+_not-found.meta
+_not-found.rsc
+api
+class-analytics
+editor
+home
+login
+login.html

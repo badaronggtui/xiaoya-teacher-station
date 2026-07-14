@@ -1,0 +1,10 @@
+HTTP/1.1 200 OK
+vary: RSC, Next-Router-State-Tree, Next-Router-Prefetch
+content-type: application/json
+set-cookie: xy_session=cOOoQ6jKiV1KpAP9RKnqyDwgWQ3PlHQB7JzjO726NpY; Path=/; Expires=Tue, 21 Jul 2026 09:23:11 GMT; Max-Age=604800; HttpOnly; SameSite=strict
+Date: Tue, 14 Jul 2026 09:23:11 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"ok":true,"user":{"id":"u_demo_wang","name":"王老师"}}

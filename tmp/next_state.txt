@@ -1,0 +1,31 @@
+total 424
+drwxr-xr-x 1 Administrator 197121      0 Jul 14 17:29 .
+drwxr-xr-x 1 Administrator 197121      0 Jul 14 17:28 ..
+-rw-r--r-- 1 Administrator 197121   3306 Jul 14 17:29 app-build-manifest.json
+-rw-r--r-- 1 Administrator 197121    767 Jul 14 17:29 app-path-routes-manifest.json
+-rw-r--r-- 1 Administrator 197121     21 Jul 14 17:29 BUILD_ID
+-rw-r--r-- 1 Administrator 197121    968 Jul 14 17:29 build-manifest.json
+drwxr-xr-x 1 Administrator 197121      0 Jul 14 17:29 cache
+drwxr-xr-x 1 Administrator 197121      0 Jul 14 17:29 export
+-rw-r--r-- 1 Administrator 197121    106 Jul 14 17:29 export-detail.json
+-rw-r--r-- 1 Administrator 197121     20 Jul 14 17:28 package.json
+-rw-r--r-- 1 Administrator 197121      2 Jul 14 17:29 react-loadable-manifest.json
+-rw-r--r-- 1 Administrator 197121   4570 Jul 14 17:29 required-server-files.json
+-rw-r--r-- 1 Administrator 197121   1509 Jul 14 17:28 routes-manifest.json
+drwxr-xr-x 1 Administrator 197121      0 Jul 14 17:29 server
+drwxr-xr-x 1 Administrator 197121      0 Jul 14 17:29 static
+-rw-r--r-- 1 Administrator 197121 389136 Jul 14 17:29 trace
+drwxr-xr-x 1 Administrator 197121      0 Jul 14 17:28 types
+---PRE---
+PRE_MISSING
+---EXPORT---
+total 8
+drwxr-xr-x 1 Administrator 197121    0 Jul 14 17:29 .
+drwxr-xr-x 1 Administrator 197121    0 Jul 14 17:29 ..
+drwxr-xr-x 1 Administrator 197121    0 Jul 14 17:29 _next
+-rw-r--r-- 1 Administrator 197121 2009 Jul 14 17:29 404.html
+EXPORT_EXISTS
+---BUILDID---
+-rw-r--r-- 1 Administrator 197121 21 Jul 14 17:29 .next/BUILD_ID
+BUILDID_OK
+EXIT=0

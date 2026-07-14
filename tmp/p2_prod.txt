@@ -1,0 +1,38 @@
+===== PROD (next start :3001, NODE_ENV=production) =====
+--- POST /api/auth/mock-wechat (expect 403) ---
+
+--- GET /login (expect 200) ---
+prod_login_status=000
+===== DEV (next dev :3002, NODE_ENV=production env set externally) =====
+--- POST /api/auth/mock-wechat (next dev forces development -> expect 200) ---
+HTTP/1.1 200 OK
+vary: RSC, Next-Router-State-Tree, Next-Router-Prefetch
+content-type: application/json
+set-cookie: xy_session=cOOoQ6jKiV1KpAP9RKnqyDwgWQ3PlHQB7JzjO726NpY; Path=/; Expires=Tue, 21 Jul 2026 09:23:11 GMT; Max-Age=604800; HttpOnly; SameSite=strict
+Date: Tue, 14 Jul 2026 09:23:11 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"ok":true,"user":{"id":"u_demo_wang","name":"王老师"}}===== prod_start.log tail =====
+    at async open (node:internal/fs/promises:639:25)
+    at async Object.readFile (node:internal/fs/promises:1249:14)
+    at async setupFsCheck (C:\Users\Administrator\WorkBuddy\教育AI\node_modules\next\dist\server\lib\router-utils\filesystem.js:188:40)
+    at async initialize (C:\Users\Administrator\WorkBuddy\教育AI\node_modules\next\dist\server\lib\router-server.js:64:23)
+    at async Server.<anonymous> (C:\Users\Administrator\WorkBuddy\教育AI\node_modules\next\dist\server\lib\start-server.js:249:36) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\Administrator\\WorkBuddy\\教育AI\\.next\\prerender-manifest.json'
+}
+===== dev_prod.log tail =====
+ ⚠ You are using a non-standard "NODE_ENV" value in your environment. This creates inconsistencies in the project and is strongly advised against. Read more: https://nextjs.org/docs/messages/non-standard-node-env
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:3002
+  - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 4.8s
+ ○ Compiling /api/auth/mock-wechat ...
+ ✓ Compiled /api/auth/mock-wechat in 1467ms (79 modules)
+ POST /api/auth/mock-wechat 200 in 2055ms

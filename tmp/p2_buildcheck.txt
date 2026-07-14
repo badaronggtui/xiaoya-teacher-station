@@ -1,0 +1,50 @@
+=== build3.log tail ===
+
+  ▲ Next.js 14.2.35
+  - Environments: .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/20) ...
+   Generating static pages (5/20) 
+   Generating static pages (10/20) 
+   Generating static pages (15/20) 
+ ✓ Generating static pages (20/20)
+
+> Build error occurred
+Error: [safe-delete][SAFE_DELETE_BULK_REJECTED] {"count":50,"threshold":50,"scope":"turn","targets":["C:\\Users\\Administrator\\WorkBuddy\\教育AI\\.next\\export"],"targetCount":1}
+    at checkBulkDeleteGuard (C:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\cli\vendor\shim\genie-safe-delete.cjs:222:19)
+    at tryTrash (C:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\cli\vendor\shim\genie-safe-delete.cjs:546:5)
+    at tryRm (C:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\cli\vendor\shim\genie-safe-delete.cjs:722:5)
+    at Object.wrappedPromisesRm [as rm] (C:\Users\Administrator\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\cli\vendor\shim\genie-safe-delete.cjs:766:15)
+    at C:\Users\Administrator\WorkBuddy\教育AI\node_modules\next\dist\build\index.js:2032:40
+    at async Span.traceAsyncFn (C:\Users\Administrator\WorkBuddy\教育AI\node_modules\next\dist\trace\trace.js:154:20)
+    at async C:\Users\Administrator\WorkBuddy\教育AI\node_modules\next\dist\build\index.js:1546:17
+    at async Span.traceAsyncFn (C:\Users\Administrator\WorkBuddy\教育AI\node_modules\next\dist\trace\trace.js:154:20)
+    at async build (C:\Users\Administrator\WorkBuddy\教育AI\node_modules\next\dist\build\index.js:368:9)
+=== manifests present? ===
+BUILD_ID: PRESENT (21 B)
+required-server-files.json: PRESENT (4570 B)
+prerender-manifest.json: MISSING
+routes-manifest.json: PRESENT (1509 B)
+app-build-manifest.json: PRESENT (3306 B)
+=== server/app pages ===
+_not-found
+_not-found.html
+_not-found.meta
+_not-found.rsc
+api
+class-analytics
+editor
+home
+login
+login.html
+login.meta
+login.rsc
+page.js
+page.js.nft.json
+page_client-reference-manifest.js
+resource-center
+teaching-plan

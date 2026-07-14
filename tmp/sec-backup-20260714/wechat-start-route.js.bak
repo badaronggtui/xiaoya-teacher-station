@@ -1,0 +1,19 @@
+import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { wechatConfigured, buildAuthorizeUrl } from '@/lib/wechat';
+
+// 1) 生成 state 防 CSRF，写入 httpOnly cookie
+// 2) 302 跳转到微信扫码页（绝对 URL）
+export async function GET(req) {
+  if (!wechatConfigured()) {
+    return NextResponse.redirect(new URL('/login?error=wechat_not_configured', req.nextUrl.origin));
+  }
+  const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  cookies().set('xy_wx_state', state, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 600,
+  });
+  return NextResponse.redirect(buildAuthorizeUrl(state));
+}

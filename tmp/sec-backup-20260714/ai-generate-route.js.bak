@@ -1,0 +1,29 @@
+import { NextResponse } from 'next/server';
+import { aiGenerate } from '@/lib/ai';
+import { getLessonPlan, getCourseware } from '@/lib/store';
+
+export async function POST(req) {
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: '请求体格式错误' }, { status: 400 });
+  }
+  const { action, context } = body || {};
+  if (!action) {
+    return NextResponse.json({ ok: false, error: '缺少 action' }, { status: 400 });
+  }
+
+  // 用数据库里的真实内容补全上下文
+  let ctx = context || {};
+  if (ctx.kind === 'lesson' && ctx.id) {
+    const p = await getLessonPlan(ctx.id);
+    if (p) ctx = { ...ctx, title: p.title, subject: p.subject, grade: p.grade };
+  } else if (ctx.kind === 'courseware' && ctx.id) {
+    const c = await getCourseware(ctx.id);
+    if (c) ctx = { ...ctx, title: c.title, subject: c.subject };
+  }
+
+  const result = await aiGenerate({ action, context: ctx });
+  return NextResponse.json({ ok: true, ...result });
+}

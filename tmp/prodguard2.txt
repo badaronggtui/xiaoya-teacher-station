@@ -1,0 +1,25 @@
+(node:154528) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Administrator/WorkBuddy/%E6%95%99%E8%82%B2AI/app/api/auth/mock-wechat/route.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Administrator\WorkBuddy\教育AI\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\Administrator\WorkBuddy\教育AI\lib\db' imported from C:\Users\Administrator\WorkBuddy\教育AI\lib\auth.js
+    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:985:11)
+    at nextResolve (node:internal/modules/esm/hooks:748:28)
+    at resolve (file:///C:/Users/Administrator/WorkBuddy/%E6%95%99%E8%82%B2AI/tmp/guardcheck/loader.mjs:41:10)
+    at nextResolve (node:internal/modules/esm/hooks:748:28)
+    at Hooks.resolve (node:internal/modules/esm/hooks:240:30)
+    at handleMessage (node:internal/modules/esm/worker:199:24)
+    at checkForMessages (node:internal/modules/esm/worker:141:28)
+    at process.<anonymous> (node:internal/modules/esm/worker:160:5) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/Users/Administrator/WorkBuddy/%E6%95%99%E8%82%B2AI/lib/db'
+}
+
+Node.js v22.22.2
+EXIT=1

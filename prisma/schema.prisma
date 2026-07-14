@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String  @id
+  name      String
+  phone     String? @unique
+  openid    String? @unique
+  school    String?
+  avatar    String?
+  subjects  String  @default("[]") // JSON 数组字符串
+  provider  String  @default("mock-wechat")
+  createdAt String
+}
+
+model Subject {
+  id    String @id
+  name  String
+  emoji String
+}
+
+model LessonPlan {
+  id        String @id
+  subject   String
+  title     String
+  grade     String
+  unit      String
+  standard  String
+  teacher   String
+  updatedAt String
+  sections  String // JSON 数组字符串
+}
+
+model Courseware {
+  id      String @id
+  subject String
+  title   String
+  slides  String // JSON 数组字符串
+}
+
+model TeachingPlan {
+  id      String @id
+  term    String
+  unit    String
+  lessons Int    @default(0)
+  subject String @default("")
+}
+
+model Session {
+  token     String @id
+  userId    String
+  createdAt String
+}

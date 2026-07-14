@@ -1,0 +1,9 @@
+EXPORT_LS:
+EXPORT_ABSENT
+NEXT_LS:
+total 425
+drwxr-xr-x 1 Administrator 197121      0 Jul 14 17:43 .
+drwxr-xr-x 1 Administrator 197121      0 Jul 14 17:28 ..
+-rw-r--r-- 1 Administrator 197121    199 Jul 14 17:52 _events.json
+-rw-r--r-- 1 Administrator 197121   3306 Jul 14 17:29 app-build-manifest.json
+DONE
