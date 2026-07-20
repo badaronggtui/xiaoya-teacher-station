@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成绩管理 · 小学教师智能体工作站</title>
+<style>
+:root{
+  --canvas:#F8F6F2; --card:#FFFFFF; --ink:#2D2A26; --ink2:#5C5147; --ink3:#9A8F82;
+  --sage:#6BA8A0; --deep:#3E7C73; --honey:#D4A574; --border:#DAD2C4;
+  --blue:#5B8DB8; --amber:#E0A458; --red:#C56A5B;
+  --r-card:12px; --r-btn:8px; --r-pill:9999px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:"Noto Sans SC","Outfit",-apple-system,sans-serif;background:#ECE7DF;color:var(--ink);}
+.phone{max-width:420px;margin:0 auto;background:var(--canvas);min-height:100vh;display:flex;flex-direction:column;position:relative;box-shadow:0 0 40px rgba(0,0,0,.06);}
+
+/* status bar */
+.statusbar{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-family:"Inter","Noto Sans SC",sans-serif;font-weight:600;font-size:15px;color:var(--ink);flex-shrink:0;}
+.statusbar .right{display:flex;gap:6px;align-items:center;}
+.batt{width:22px;height:11px;border:1.5px solid var(--ink);border-radius:3px;position:relative;padding:1.5px;}
+.batt::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:5px;background:var(--ink);border-radius:0 1px 1px 0;}
+.batt i{display:block;height:100%;width:72%;background:var(--ink);border-radius:1px;}
+
+/* header */
+.header{padding:6px 16px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.back{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.back svg{width:18px;height:18px;stroke:var(--ink);}
+.htitle{flex:1;min-width:0;}
+.htitle h1{font-size:19px;font-weight:700;letter-spacing:.3px;}
+.htitle p{font-size:12px;color:var(--ink3);margin-top:1px;}
+.hact{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.hact svg{width:17px;height:17px;stroke:var(--ink2);}
+
+/* scroll content */
+.scroll{flex:1;overflow-y:auto;padding:4px 16px 0;}
+.scroll::-webkit-scrollbar{width:0;}
+.section{margin-bottom:22px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sec-head h2{font-size:14px;font-weight:700;color:var(--ink);}
+.sec-head .more{font-size:12px;color:var(--sage);font-weight:600;}
+
+/* exam chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+.chips::-webkit-scrollbar{height:0;}
+.chip{flex-shrink:0;padding:7px 14px;border-radius:var(--r-pill);font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--ink2);white-space:nowrap;cursor:pointer;}
+.chip.on{background:var(--deep);border-color:var(--deep);color:#fff;}
+.chip small{display:block;font-size:10px;font-weight:500;opacity:.75;margin-top:1px;}
+
+/* overview grid */
+.ovgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ovcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:14px;}
+.ovcard .lab{font-size:12px;color:var(--ink3);}
+.ovcard .val{font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.5px;}
+.ovcard .val span{font-size:14px;font-weight:600;color:var(--ink3);margin-left:2px;}
+.ovcard.deep .val{color:var(--deep);}
+.ovcard.honey .val{color:var(--honey);}
+.ovcard.sage .val{color:var(--sage);}
+
+/* subject bars */
+.scard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:14px 14px 8px;}
+.subj{margin-bottom:12px;}
+.subj:last-child{margin-bottom:4px;}
+.subj .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;}
+.subj .top b{font-weight:700;}
+.subj .top .sc{font-weight:700;color:var(--ink);}
+.bar{height:8px;background:#EFEAE2;border-radius:var(--r-pill);overflow:hidden;}
+.bar i{display:block;height:100%;border-radius:var(--r-pill);}
+
+/* distribution */
+.dcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:14px;}
+.seg{display:flex;height:26px;border-radius:var(--r-pill);overflow:hidden;margin-bottom:12px;}
+.seg i{display:block;height:100%;}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;}
+.leg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);}
+.dot{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+.leg b{margin-left:auto;font-weight:700;color:var(--ink);}
+
+/* ranking */
+.rlist{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden;}
+.rrow{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid #F0EBE3;}
+.rrow:last-child{border-bottom:none;}
+.rank{width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;background:#F0EBE3;color:var(--ink2);}
+.rank.g1{background:#F3E7C9;color:#B8862F;}
+.rank.g2{background:#EDEFF0;color:#5B8DB8;}
+.rank.g3{background:#F2E2D6;color:#B5704F;}
+.ava{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;}
+.rname{flex:1;min-width:0;}
+.rname b{font-size:13.5px;font-weight:600;display:block;}
+.rname small{font-size:11px;color:var(--ink3);}
+.rscore{text-align:right;flex-shrink:0;}
+.rscore b{font-size:16px;font-weight:800;}
+.rscore .lv{font-size:11px;font-weight:700;padding:1px 7px;border-radius:var(--r-pill);margin-left:6px;}
+.lv.a{background:#E3F0ED;color:var(--deep);}
+.lv.b{background:#FBF1E1;color:#B8862F;}
+.lv.c{background:#F7E3DC;color:var(--red);}
+
+/* tab bar */
+.tabbar{padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:var(--canvas);flex-shrink:0;}
+.pill{height:62px;background:var(--card);border:1px solid var(--border);border-radius:36px;display:flex;padding:4px;}
+.tab{flex:1;height:100%;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink3);}
+.tab svg{width:19px;height:19px;stroke:currentColor;fill:none;}
+.tab span{font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.tab.on{background:var(--deep);color:#fff;}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status Bar -->
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="right">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4.5" width="3" height="7.5" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.5c2.2 0 4.2.8 5.7 2.2l1.1-1.2A9 9 0 0 0 8 .5C5.2.5 2.6 1.6.8 3.4l1.1 1.2A7 7 0 0 1 8 2.5Zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.2A6 6 0 0 0 8 3.5c-1.6 0-3 .6-4.2 1.6l1.1 1.2A4.6 4.6 0 0 1 8 5.7Zm0 3.3c.7 0 1.3-.3 1.8-.7l-1.8-1.8-1.8 1.8c.5.4 1.1.7 1.8.7Z"/></svg>
+      <div class="batt"><i></i></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <div class="htitle">
+      <h1>成绩管理</h1>
+      <p>三年级(2)班 · 2025–2026 学年</p>
+    </div>
+    <div class="hact"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg></div>
+  </div>
+
+  <!-- Scroll Content -->
+  <div class="scroll">
+
+    <!-- Exam chips -->
+    <div class="section" style="margin-bottom:18px;">
+      <div class="chips">
+        <div class="chip">期中<small>已结束</small></div>
+        <div class="chip on">期末<small>进行中</small></div>
+        <div class="chip">单元测验一<small>已结束</small></div>
+        <div class="chip">单元测验二<small>已结束</small></div>
+        <div class="chip">10月月考<small>已结束</small></div>
+      </div>
+    </div>
+
+    <!-- Overview -->
+    <div class="section">
+      <div class="sec-head"><h2>班级概览</h2><span class="more">期末 · 全学科</span></div>
+      <div class="ovgrid">
+        <div class="ovcard deep"><div class="lab">班级平均分</div><div class="val">88.4</div></div>
+        <div class="ovcard"><div class="lab">最高分</div><div class="val">100</div></div>
+        <div class="ovcard honey"><div class="lab">最低分</div><div class="val">52</div></div>
+        <div class="ovcard sage"><div class="lab">及格率</div><div class="val">94<span>%</span></div></div>
+      </div>
+    </div>
+
+    <!-- Subject means -->
+    <div class="section">
+      <div class="sec-head"><h2>各科均分</h2></div>
+      <div class="scard">
+        <div class="subj">
+          <div class="top"><b>语文</b><span class="sc">88.2</span></div>
+          <div class="bar"><i style="width:88%;background:var(--deep);"></i></div>
+        </div>
+        <div class="subj">
+          <div class="top"><b>数学</b><span class="sc">91.5</span></div>
+          <div class="bar"><i style="width:92%;background:var(--sage);"></i></div>
+        </div>
+        <div class="subj">
+          <div class="top"><b>英语</b><span class="sc">84.7</span></div>
+          <div class="bar"><i style="width:85%;background:var(--honey);"></i></div>
+        </div>
+        <div class="subj">
+          <div class="top"><b>科学</b><span class="sc">90.1</span></div>
+          <div class="bar"><i style="width:90%;background:var(--blue);"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Distribution -->
+    <div class="section">
+      <div class="sec-head"><h2>分数段分布</h2><span class="more">共 37 人</span></div>
+      <div class="dcard">
+        <div class="seg">
+          <i style="width:21.6%;background:var(--deep);" title="90-100"></i>
+          <i style="width:40.5%;background:var(--sage);" title="80-89"></i>
+          <i style="width:24.3%;background:var(--honey);" title="70-79"></i>
+          <i style="width:8.1%;background:var(--amber);" title="60-69"></i>
+          <i style="width:5.5%;background:var(--red);" title="<60"></i>
+        </div>
+        <div class="legend">
+          <div class="leg"><span class="dot" style="background:var(--deep);"></span>90–100 优秀<b>8</b></div>
+          <div class="leg"><span class="dot" style="background:var(--sage);"></span>80–89 良好<b>15</b></div>
+          <div class="leg"><span class="dot" style="background:var(--honey);"></span>70–79 中等<b>9</b></div>
+          <div class="leg"><span class="dot" style="background:var(--amber);"></span>60–69 及格<b>3</b></div>
+          <div class="leg"><span class="dot" style="background:var(--red);"></span>&lt;60 待提升<b>2</b></div>
+          <div class="leg" style="color:var(--ink3);">标准差<b>±11.3</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ranking -->
+    <div class="section">
+      <div class="sec-head"><h2>学生排名</h2><span class="more">查看全部</span></div>
+      <div class="rlist">
+        <div class="rrow">
+          <div class="rank g1">1</div>
+          <div class="ava" style="background:var(--deep);">陈</div>
+          <div class="rname"><b>陈雨桐</b><small>学号 20230201</small></div>
+          <div class="rscore"><b>98</b><span class="lv a">A</span></div>
+        </div>
+        <div class="rrow">
+          <div class="rank g2">2</div>
+          <div class="ava" style="background:var(--sage);">张</div>
+          <div class="rname"><b>张明远</b><small>学号 20230202</small></div>
+          <div class="rscore"><b>96</b><span class="lv a">A</span></div>
+        </div>
+        <div class="rrow">
+          <div class="rank g3">3</div>
+          <div class="ava" style="background:var(--honey);">李</div>
+          <div class="rname"><b>李思琪</b><small>学号 20230203</small></div>
+          <div class="rscore"><b>95</b><span class="lv a">A</span></div>
+        </div>
+        <div class="rrow">
+          <div class="rank">4</div>
+          <div class="ava" style="background:var(--blue);">王</div>
+          <div class="rname"><b>王浩然</b><small>学号 20230204</small></div>
+          <div class="rscore"><b>92</b><span class="lv a">A</span></div>
+        </div>
+        <div class="rrow">
+          <div class="rank">5</div>
+          <div class="ava" style="background:#9A8F82;">赵</div>
+          <div class="rname"><b>赵梓涵</b><small>学号 20230205</small></div>
+          <div class="rscore"><b>90</b><span class="lv b">B</span></div>
+        </div>
+        <div class="rrow">
+          <div class="rank">6</div>
+          <div class="ava" style="background:var(--sage);">刘</div>
+          <div class="rname"><b>刘洋</b><small>学号 20230206</small></div>
+          <div class="rscore"><b>87</b><span class="lv b">B</span></div>
+        </div>
+        <div class="rrow">
+          <div class="rank">7</div>
+          <div class="ava" style="background:var(--honey);">孙</div>
+          <div class="rname"><b>孙悦</b><small>学号 20230207</small></div>
+          <div class="rscore"><b>83</b><span class="lv b">B</span></div>
+        </div>
+        <div class="rrow">
+          <div class="rank">8</div>
+          <div class="ava" style="background:#9A8F82;">周</div>
+          <div class="rname"><b>周子轩</b><small>学号 20230208</small></div>
+          <div class="rscore"><b>79</b><span class="lv c">C</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:18px;"></div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tabbar">
+    <div class="pill">
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>工作台</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>班级</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>作业</span></div>
+      <div class="tab on"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>成绩</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></svg><span>我的</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

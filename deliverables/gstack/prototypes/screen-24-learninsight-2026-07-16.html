@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学情看板 · 小学教师智能体工作站</title>
+<style>
+:root{
+  --canvas:#F8F6F2; --card:#FFFFFF; --ink:#2D2A26; --ink2:#5C5147; --ink3:#9A8F82;
+  --sage:#6BA8A0; --deep:#3E7C73; --honey:#D4A574; --border:#DAD2C4;
+  --blue:#5B8DB8; --amber:#E0A458; --red:#C56A5B;
+  --r-card:12px; --r-btn:8px; --r-pill:9999px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:"Noto Sans SC","Outfit",-apple-system,sans-serif;background:#ECE7DF;color:var(--ink);}
+.phone{max-width:420px;margin:0 auto;background:var(--canvas);min-height:100vh;display:flex;flex-direction:column;position:relative;box-shadow:0 0 40px rgba(0,0,0,.06);}
+
+.statusbar{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-family:"Inter","Noto Sans SC",sans-serif;font-weight:600;font-size:15px;flex-shrink:0;}
+.statusbar .right{display:flex;gap:6px;align-items:center;}
+.batt{width:22px;height:11px;border:1.5px solid var(--ink);border-radius:3px;position:relative;padding:1.5px;}
+.batt::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:5px;background:var(--ink);border-radius:0 1px 1px 0;}
+.batt i{display:block;height:100%;width:72%;background:var(--ink);border-radius:1px;}
+
+.header{padding:6px 16px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.back{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.back svg{width:18px;height:18px;stroke:var(--ink);}
+.htitle{flex:1;min-width:0;}
+.htitle h1{font-size:19px;font-weight:700;letter-spacing:.3px;}
+.htitle p{font-size:12px;color:var(--ink3);margin-top:1px;}
+.hact{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.hact svg{width:17px;height:17px;stroke:var(--ink2);}
+
+.scroll{flex:1;overflow-y:auto;padding:4px 16px 0;}
+.scroll::-webkit-scrollbar{width:0;}
+.section{margin-bottom:22px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sec-head h2{font-size:14px;font-weight:700;}
+.sec-head .more{font-size:12px;color:var(--sage);font-weight:600;}
+
+/* overview */
+.ovgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ovcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:14px;}
+.ovcard .lab{font-size:12px;color:var(--ink3);}
+.ovcard .val{font-size:25px;font-weight:800;margin-top:4px;letter-spacing:-.5px;}
+.ovcard .val span{font-size:13px;font-weight:600;color:var(--ink3);margin-left:2px;}
+.ovcard.deep .val{color:var(--deep);}
+.ovcard.honey .val{color:var(--honey);}
+.ovcard.sage .val{color:var(--sage);}
+
+/* AI banner */
+.ai{background:linear-gradient(135deg,#3E7C73,#6BA8A0);border-radius:var(--r-card);padding:14px;color:#fff;display:flex;gap:11px;align-items:flex-start;margin-bottom:4px;}
+.ai .ic{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ai .ic svg{width:17px;height:17px;stroke:#fff;}
+.ai h3{font-size:13.5px;font-weight:700;margin-bottom:3px;}
+.ai p{font-size:12px;line-height:1.5;opacity:.92;}
+.ai .lk{margin-top:8px;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:var(--r-pill);cursor:pointer;}
+
+/* heatmap */
+.heatcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:14px;}
+.heatgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.cell{border-radius:10px;padding:11px 9px;color:#fff;position:relative;min-height:64px;display:flex;flex-direction:column;justify-content:space-between;}
+.cell .nm{font-size:11.5px;font-weight:600;line-height:1.3;opacity:.96;}
+.cell .pc{font-size:18px;font-weight:800;letter-spacing:-.5px;}
+.cell.good{background:var(--deep);}
+.cell.ok{background:var(--sage);}
+.cell.mid{background:var(--honey);}
+.cell.weak{background:var(--red);}
+.heatlegend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;}
+.hl{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);}
+.hl i{width:9px;height:9px;border-radius:3px;}
+
+/* weak list */
+.wlist{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden;}
+.wrow{padding:12px 14px;border-bottom:1px solid #F0EBE3;}
+.wrow:last-child{border-bottom:none;}
+.wrow .t{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.wrow .t b{font-size:13.5px;font-weight:600;flex:1;}
+.wpct{font-size:13px;font-weight:800;color:var(--red);}
+.wrow .m{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink3);}
+.wrow .m .tag{background:#F7E3DC;color:var(--red);font-weight:700;padding:2px 8px;border-radius:var(--r-pill);}
+.wrow .m .ai-tip{color:var(--deep);font-weight:600;}
+
+/* strata */
+.stratcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:14px;}
+.stratbar{display:flex;height:24px;border-radius:var(--r-pill);overflow:hidden;margin-bottom:12px;}
+.stratbar i{display:block;height:100%;}
+.stratleg{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;}
+.sl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);}
+.sl .dt{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+.sl b{margin-left:auto;font-weight:700;color:var(--ink);}
+.sl small{color:var(--ink3);font-weight:500;}
+
+/* tab bar */
+.tabbar{padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:var(--canvas);flex-shrink:0;}
+.pill{height:62px;background:var(--card);border:1px solid var(--border);border-radius:36px;display:flex;padding:4px;}
+.tab{flex:1;height:100%;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink3);}
+.tab svg{width:19px;height:19px;stroke:currentColor;fill:none;}
+.tab span{font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.tab.on{background:var(--deep);color:#fff;}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status Bar -->
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="right">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4.5" width="3" height="7.5" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.5c2.2 0 4.2.8 5.7 2.2l1.1-1.2A9 9 0 0 0 8 .5C5.2.5 2.6 1.6.8 3.4l1.1 1.2A7 7 0 0 1 8 2.5Zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.2A6 6 0 0 0 8 3.5c-1.6 0-3 .6-4.2 1.6l1.1 1.2A4.6 4.6 0 0 1 8 5.7Zm0 3.3c.7 0 1.3-.3 1.8-.7l-1.8-1.8-1.8 1.8c.5.4 1.1.7 1.8.7Z"/></svg>
+      <div class="batt"><i></i></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <div class="htitle">
+      <h1>学情看板</h1>
+      <p>三年级(2)班 · 期末诊断</p>
+    </div>
+    <div class="hact"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg></div>
+  </div>
+
+  <!-- Scroll Content -->
+  <div class="scroll">
+
+    <!-- Overview -->
+    <div class="section" style="margin-bottom:16px;">
+      <div class="ovgrid">
+        <div class="ovcard deep"><div class="lab">班级掌握率</div><div class="val">82<span>%</span></div></div>
+        <div class="ovcard"><div class="lab">待巩固知识点</div><div class="val">6</div></div>
+        <div class="ovcard honey"><div class="lab">预警学生</div><div class="val">4</div></div>
+        <div class="ovcard sage"><div class="lab">本周提升</div><div class="val">+3<span>%</span></div></div>
+      </div>
+    </div>
+
+    <!-- AI banner -->
+    <div class="section" style="margin-bottom:18px;">
+      <div class="ai">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v1a3 3 0 0 0-1 5.8V14a3 3 0 0 0 4 2.8V21"/><path d="M12 2a3 3 0 0 1 3 3v1a3 3 0 0 1 1 5.8V14a3 3 0 0 1-4 2.8"/><circle cx="12" cy="7" r="1"/></svg></div>
+        <div>
+          <h3>AI 学情诊断已完成</h3>
+          <p>基于期末成绩与平时作业，识别出 6 个待巩固知识点，建议优先聚焦「分数比较」与「一般过去时」。</p>
+          <span class="lk">查看诊断报告 →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="section">
+      <div class="sec-head"><h2>知识点掌握热力图</h2><span class="more">全班整体</span></div>
+      <div class="heatcard">
+        <div class="heatgrid">
+          <div class="cell good"><span class="nm">两位数乘</span><span class="pc">94%</span></div>
+          <div class="cell good"><span class="nm">长度单位</span><span class="pc">91%</span></div>
+          <div class="cell ok"><span class="nm">阅读理解</span><span class="pc">86%</span></div>
+          <div class="cell ok"><span class="nm">加法运算</span><span class="pc">83%</span></div>
+          <div class="cell mid"><span class="nm">分数比较</span><span class="pc">74%</span></div>
+          <div class="cell mid"><span class="nm">时态运用</span><span class="pc">71%</span></div>
+          <div class="cell weak"><span class="nm">分数初步</span><span class="pc">63%</span></div>
+          <div class="cell weak"><span class="nm">一般过去</span><span class="pc">58%</span></div>
+          <div class="cell ok"><span class="nm">科学实验</span><span class="pc">88%</span></div>
+        </div>
+        <div class="heatlegend">
+          <span class="hl"><i style="background:var(--deep);"></i>优 ≥90</span>
+          <span class="hl"><i style="background:var(--sage);"></i>良 80–89</span>
+          <span class="hl"><i style="background:var(--honey);"></i>中 70–79</span>
+          <span class="hl"><i style="background:var(--red);"></i>弱 &lt;70</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weak points -->
+    <div class="section">
+      <div class="sec-head"><h2>薄弱点预警</h2><span class="more">共 6 项</span></div>
+      <div class="wlist">
+        <div class="wrow">
+          <div class="t"><b>一般过去时</b><span class="wpct">58%</span></div>
+          <div class="m"><span class="tag">4 人预警</span><span class="ai-tip">AI：建议句型操练 + 绘本共读</span></div>
+        </div>
+        <div class="wrow">
+          <div class="t"><b>分数的初步认识</b><span class="wpct">63%</span></div>
+          <div class="m"><span class="tag">3 人预警</span><span class="ai-tip">AI：生活化分物情境导入</span></div>
+        </div>
+        <div class="wrow">
+          <div class="t"><b>分数大小比较</b><span class="wpct">74%</span></div>
+          <div class="m"><span class="tag">5 人待巩固</span><span class="ai-tip">AI：数线可视化对比</span></div>
+        </div>
+        <div class="wrow">
+          <div class="t"><b>时态综合运用</b><span class="wpct">71%</span></div>
+          <div class="m"><span class="tag">4 人待巩固</span><span class="ai-tip">AI：错题本定向推送</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student strata -->
+    <div class="section">
+      <div class="sec-head"><h2>学生分层</h2><span class="more">共 37 人</span></div>
+      <div class="stratcard">
+        <div class="stratbar">
+          <i style="width:16.2%;background:var(--deep);" title="培优"></i>
+          <i style="width:59.5%;background:var(--sage);" title="稳定"></i>
+          <i style="width:18.9%;background:var(--honey);" title="临界"></i>
+          <i style="width:10.8%;background:var(--red);" title="帮扶"></i>
+        </div>
+        <div class="stratleg">
+          <div class="sl"><span class="dt" style="background:var(--deep);"></span>培优<b>6</b><small>人</small></div>
+          <div class="sl"><span class="dt" style="background:var(--sage);"></span>稳定<b>22</b><small>人</small></div>
+          <div class="sl"><span class="dt" style="background:var(--honey);"></span>临界<b>7</b><small>人</small></div>
+          <div class="sl"><span class="dt" style="background:var(--red);"></span>帮扶<b>4</b><small>人</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:18px;"></div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tabbar">
+    <div class="pill">
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>工作台</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>班级</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>作业</span></div>
+      <div class="tab on"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>成绩</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></svg><span>我的</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

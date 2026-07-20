@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>单生批改面板 · 小学教师智能体工作站（第20屏）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --canvas:#F8F6F2; --card:#FFFFFF; --ink:#2D2A26; --ink-2:#5C5147; --ink-3:#9A8F82;
+    --sage:#6BA8A0; --sage-deep:#3E7C73; --honey:#D4A574; --line:#DAD2C4; --danger:#C0584A;
+    --r-card:12px; --r-btn:8px; --r-pill:999px;
+    --shadow:0 2px 10px rgba(45,42,38,.06); --shadow-lg:0 8px 24px rgba(45,42,38,.12);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+  body{background:linear-gradient(180deg,#EFEBE4,#E7E1D8);min-height:100vh;
+    display:flex;justify-content:center;align-items:flex-start;padding:28px 12px;color:var(--ink);}
+  .phone{width:390px;height:844px;background:var(--canvas);border-radius:44px;overflow:hidden;
+    position:relative;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.6);}
+  .screen{height:100%;overflow-y:auto;overflow-x:hidden;}
+  .screen::-webkit-scrollbar{width:0;}
+
+  .statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:14px;font-weight:700;}
+  .statusbar .right{display:flex;gap:6px;align-items:center;}
+  .statusbar svg{display:block;}
+
+  .app-header{position:sticky;top:0;z-index:20;background:var(--canvas);padding:2px 16px 10px;}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;height:44px;}
+  .icon-btn{width:36px;height:36px;border-radius:var(--r-pill);display:flex;align-items:center;
+    justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink-2);cursor:pointer;}
+  .title-wrap{text-align:center;line-height:1.1;}
+  .title-wrap h1{font-size:17px;font-weight:700;}
+  .title-wrap .sub{font-size:11px;color:var(--ink-3);margin-top:2px;font-weight:500;}
+  .save-btn{padding:8px 14px;font-size:13px;font-weight:700;border:none;border-radius:var(--r-btn);
+    color:var(--sage-deep);background:rgba(107,168,160,.14);cursor:pointer;}
+
+  /* student card */
+  .stu-card{margin:2px 16px 12px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-card);padding:14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
+  .avatar{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;
+    justify-content:center;color:#fff;font-weight:700;font-size:18px;font-family:"Outfit",sans-serif;
+    background:linear-gradient(135deg,#7FBDB4,#3E7C73);}
+  .stu-card .info{flex:1;}
+  .stu-card .nm{font-size:16px;font-weight:700;}
+  .stu-card .mt{font-size:11px;color:var(--ink-3);margin-top:3px;}
+  .stu-card .rank{font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);
+    background:rgba(62,124,115,.12);color:var(--sage-deep);}
+
+  /* section title */
+  .sec-title{display:flex;align-items:center;gap:6px;margin:4px 16px 10px;font-size:13px;
+    font-weight:700;color:var(--ink-2);}
+  .sec-title .bar{width:3px;height:13px;border-radius:2px;background:var(--sage);}
+
+  /* submission paper */
+  .paper{margin:0 16px 12px;background:#FCFAF6;border:1px solid var(--line);border-radius:var(--r-card);
+    padding:12px;}
+  .q{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);}
+  .q:last-child{border-bottom:none;}
+  .q-mark{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:13px;font-weight:700;color:#fff;}
+  .q-mark.ok{background:var(--sage-deep);}
+  .q-mark.no{background:var(--danger);}
+  .q-body{flex:1;}
+  .q-stem{font-size:13px;font-weight:600;color:var(--ink);line-height:1.4;}
+  .q-ans{font-size:12px;color:var(--ink-2);margin-top:4px;}
+  .q-ai{font-size:11px;margin-top:4px;font-weight:500;}
+  .q-ai.ok{color:var(--sage-deep);} .q-ai.no{color:var(--danger);}
+
+  /* ai suggest */
+  .ai-suggest{margin:0 16px 12px;background:linear-gradient(90deg,rgba(107,168,160,.16),rgba(62,124,115,.10));
+    border:1px solid rgba(107,168,160,.4);border-radius:var(--r-card);padding:12px 13px;
+    display:flex;align-items:center;gap:10px;}
+  .ai-suggest .ai-ico{flex:none;width:30px;height:30px;border-radius:50%;
+    background:linear-gradient(135deg,var(--sage),var(--sage-deep));color:#fff;display:flex;
+    align-items:center;justify-content:center;}
+  .ai-suggest .ai-txt{flex:1;font-size:12px;color:var(--sage-deep);font-weight:600;line-height:1.4;}
+  .ai-suggest .ai-txt b{font-family:"Outfit",sans-serif;font-size:15px;}
+  .ai-suggest .ai-use{flex:none;padding:7px 12px;font-size:12px;font-weight:700;border-radius:var(--r-btn);
+    border:1px solid var(--sage-deep);background:#fff;color:var(--sage-deep);cursor:pointer;}
+
+  /* score row */
+  .score-row{margin:0 16px 12px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-card);padding:13px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
+  .score-row .lbl{font-size:13px;font-weight:700;color:var(--ink-2);}
+  .score-input{flex:1;display:flex;align-items:center;gap:8px;}
+  .score-input input{width:72px;height:40px;border:1px solid var(--line);border-radius:var(--r-btn);
+    text-align:center;font-size:20px;font-weight:900;font-family:"Outfit",sans-serif;color:var(--ink);
+    background:var(--canvas);}
+  .score-input input:focus{outline:none;border-color:var(--sage);}
+  .score-input .unit{font-size:12px;color:var(--ink-3);}
+  .auto-grade{font-size:12px;font-weight:700;padding:5px 12px;border-radius:var(--r-pill);
+    background:rgba(62,124,115,.12);color:var(--sage-deep);}
+
+  /* comment */
+  .comment{margin:0 16px 12px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-card);padding:13px;box-shadow:var(--shadow);}
+  .comment .c-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .comment .c-head .t{font-size:13px;font-weight:700;color:var(--ink-2);}
+  .comment .ai-gen{flex:none;font-size:12px;font-weight:700;color:var(--sage-deep);cursor:pointer;
+    display:flex;align-items:center;gap:4px;}
+  .comment textarea{width:100%;height:68px;border:1px solid var(--line);border-radius:var(--r-btn);
+    padding:10px;font-size:13px;color:var(--ink);background:var(--canvas);resize:none;
+    font-family:inherit;line-height:1.5;}
+  .comment textarea:focus{outline:none;border-color:var(--sage);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .chip{font-size:12px;font-weight:600;padding:6px 12px;border-radius:var(--r-pill);
+    border:1px solid var(--line);background:var(--canvas);color:var(--ink-2);cursor:pointer;}
+  .chip.on{background:rgba(107,168,160,.16);border-color:var(--sage);color:var(--sage-deep);}
+
+  /* bottom action */
+  .bottom-action{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 24px;
+    background:linear-gradient(180deg,rgba(248,246,242,0),var(--canvas) 40%);z-index:24;}
+  .btn-next{width:100%;text-align:center;padding:13px 0;font-size:14px;font-weight:700;
+    border:none;border-radius:var(--r-btn);color:#fff;
+    background:linear-gradient(90deg,var(--sage),var(--sage-deep));cursor:pointer;box-shadow:var(--shadow-lg);}
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.5l5.6-7A9 9 0 0 0 8 1 9 9 0 0 0 2.4 4.5z" opacity=".35"/><path d="M8 11.5l3.2-4A5 5 0 0 0 8 5 5 5 0 0 0 4.8 7.5z"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="3" width="15" height="6" rx="1.5" fill="currentColor"/><rect x="23.5" y="4" width="1.6" height="4" rx="1" fill="currentColor"/></svg>
+        </div>
+      </div>
+
+      <div class="app-header">
+        <div class="nav-row">
+          <div class="icon-btn" title="返回">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg>
+          </div>
+          <div class="title-wrap">
+            <h1>批改作业</h1>
+            <span class="sub">分数的初步 · 陈雨桐</span>
+          </div>
+          <button class="save-btn">保存</button>
+        </div>
+
+        <div class="stu-card">
+          <div class="avatar">陈</div>
+          <div class="info">
+            <div class="nm">陈雨桐</div>
+            <div class="mt">学号 20230114 · 07-17 16:30 提交</div>
+          </div>
+          <span class="rank">未批改</span>
+        </div>
+      </div>
+
+      <div class="sec-title"><span class="bar"></span>作答内容（AI 识别）</div>
+      <div class="paper">
+        <div class="q">
+          <div class="q-mark ok">✓</div>
+          <div class="q-body">
+            <div class="q-stem">1. 计算：1/2 + 1/3 = ?</div>
+            <div class="q-ans">学生答案：5/6</div>
+            <div class="q-ai ok">AI：结果正确，通分步骤规范</div>
+          </div>
+        </div>
+        <div class="q">
+          <div class="q-mark ok">✓</div>
+          <div class="q-body">
+            <div class="q-stem">2. 比较大小：3/4 ○ 2/5</div>
+            <div class="q-ans">学生答案：3/4 &gt; 2/5</div>
+            <div class="q-ai ok">AI：通分后 15/20 &gt; 8/20，判断正确</div>
+          </div>
+        </div>
+        <div class="q">
+          <div class="q-mark ok">✓</div>
+          <div class="q-body">
+            <div class="q-stem">3. 一块蛋糕平均分成 8 份，吃了 3 份，吃了几分之几？</div>
+            <div class="q-ans">学生答案：3/8</div>
+            <div class="q-ai ok">AI：步骤正确，结果正确</div>
+          </div>
+        </div>
+        <div class="q">
+          <div class="q-mark no">!</div>
+          <div class="q-body">
+            <div class="q-stem">4. 应用题：小明有 3/4 米绳，用去 1/2 米，还剩多少米？</div>
+            <div class="q-ans">学生答案：2/4 米（未约分）</div>
+            <div class="q-ai no">AI：思路正确但结果未约分，建议扣 2 分</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-suggest">
+        <div class="ai-ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg>
+        </div>
+        <div class="ai-txt">AI 建议得分 <b>94</b><br/>客观题全对，第 4 题未约分</div>
+        <button class="ai-use">采用</button>
+      </div>
+
+      <div class="sec-title"><span class="bar"></span>打分</div>
+      <div class="score-row">
+        <span class="lbl">得分</span>
+        <div class="score-input">
+          <input value="94" />
+          <span class="unit">/ 100</span>
+        </div>
+        <span class="auto-grade">等级 A</span>
+      </div>
+
+      <div class="sec-title"><span class="bar"></span>评语</div>
+      <div class="comment">
+        <div class="c-head">
+          <span class="t">教师评语</span>
+          <span class="ai-gen">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9z"/></svg>
+            AI 生成评语
+          </span>
+        </div>
+        <textarea placeholder="输入评语，或点右上「AI 生成评语」自动撰写…">分数计算准确，应用题思路清晰，注意结果要约分到最简形式，继续加油！</textarea>
+        <div class="chips">
+          <span class="chip on">书写工整</span>
+          <span class="chip">计算细心</span>
+          <span class="chip">进步明显</span>
+          <span class="chip on">需加强约分</span>
+          <span class="chip">积极发言</span>
+        </div>
+      </div>
+
+      <div class="bottom-action">
+        <button class="btn-next">保存并批改下一位</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -29,7 +29,7 @@ export default function CoursewareEditor({ cw }) {
       </aside>
 
       {/* 中间画布 */}
-      <main className="flex-1 overflow-auto p-8 flex items-start justify-center bg-cream">
+      <main className="flex-1 overflow-auto p-8 flex items-start justify-center bg-cream app-scroll">
         <div className="w-full max-w-3xl aspect-[4/3] bg-white rounded-2xl border border-line shadow-card p-12 flex flex-col">
           <div className="text-mutink text-sm mb-4">{cur + 1} / {cw.slides.length}</div>
           <h1 className="text-4xl font-bold text-ink mb-8">{slide.title}</h1>

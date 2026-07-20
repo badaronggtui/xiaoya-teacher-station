@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家长沟通 · 小学教师智能体工作站</title>
+<style>
+:root{
+  --canvas:#F8F6F2; --card:#FFFFFF; --ink:#2D2A26; --ink2:#5C5147; --ink3:#9A8F82;
+  --sage:#6BA8A0; --deep:#3E7C73; --honey:#D4A574; --border:#DAD2C4;
+  --blue:#5B8DB8; --amber:#E0A458; --red:#C56A5B;
+  --r-card:12px; --r-btn:8px; --r-pill:9999px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:"Noto Sans SC","Outfit",-apple-system,sans-serif;background:#ECE7DF;color:var(--ink);}
+.phone{max-width:420px;margin:0 auto;background:var(--canvas);min-height:100vh;display:flex;flex-direction:column;position:relative;box-shadow:0 0 40px rgba(0,0,0,.06);}
+
+.statusbar{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-family:"Inter","Noto Sans SC",sans-serif;font-weight:600;font-size:15px;flex-shrink:0;}
+.statusbar .right{display:flex;gap:6px;align-items:center;}
+.batt{width:22px;height:11px;border:1.5px solid var(--ink);border-radius:3px;position:relative;padding:1.5px;}
+.batt::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:5px;background:var(--ink);border-radius:0 1px 1px 0;}
+.batt i{display:block;height:100%;width:72%;background:var(--ink);border-radius:1px;}
+
+.header{padding:6px 16px 10px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.back{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.back svg{width:18px;height:18px;stroke:var(--ink);}
+.htitle{flex:1;min-width:0;}
+.htitle h1{font-size:19px;font-weight:700;letter-spacing:.3px;}
+.htitle p{font-size:12px;color:var(--ink3);margin-top:1px;}
+.hact{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--deep);}
+.hact svg{width:18px;height:18px;stroke:var(--deep);}
+
+.scroll{flex:1;overflow-y:auto;padding:4px 16px 0;}
+.scroll::-webkit-scrollbar{width:0;}
+.section{margin-bottom:20px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sec-head h2{font-size:14px;font-weight:700;}
+.sec-head .more{font-size:12px;color:var(--sage);font-weight:600;}
+
+/* overview */
+.ovgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.ovcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:13px 10px;text-align:center;}
+.ovcard .lab{font-size:11px;color:var(--ink3);}
+.ovcard .val{font-size:23px;font-weight:800;margin-top:3px;letter-spacing:-.5px;}
+.ovcard.deep .val{color:var(--deep);}
+.ovcard.honey .val{color:var(--honey);}
+.ovcard.red .val{color:var(--red);}
+
+/* template chips */
+.tchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+.tchips::-webkit-scrollbar{height:0;}
+.tchip{flex-shrink:0;display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:var(--r-pill);font-size:12.5px;font-weight:600;background:var(--card);border:1px solid var(--border);color:var(--ink2);white-space:nowrap;cursor:pointer;}
+.tchip svg{width:14px;height:14px;stroke:var(--deep);}
+.tchip b{color:var(--deep);}
+
+/* cat chips */
+.cchips{display:flex;gap:7px;margin-bottom:12px;}
+.cchip{flex:1;text-align:center;padding:8px 0;border-radius:var(--r-pill);font-size:12.5px;font-weight:600;background:var(--card);border:1px solid var(--border);color:var(--ink2);cursor:pointer;}
+.cchip.on{background:var(--deep);border-color:var(--deep);color:#fff;}
+
+/* message list */
+.mlist{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden;}
+.mrow{padding:13px 14px;border-bottom:1px solid #F0EBE3;display:flex;gap:11px;align-items:flex-start;cursor:pointer;}
+.mrow:last-child{border-bottom:none;}
+.mic{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;}
+.mic svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2;}
+.mic.sys{background:var(--sage);}
+.mic.group{background:var(--deep);}
+.mic.priv{background:var(--honey);}
+.mbadge{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--card);}
+.mbody{flex:1;min-width:0;}
+.mbody .mt{display:flex;align-items:center;gap:7px;margin-bottom:3px;}
+.mbody .mt b{font-size:13.5px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mbody .mt .tm{font-size:11px;color:var(--ink3);flex-shrink:0;}
+.mbody .ms{font-size:12px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mtag{font-size:10px;font-weight:700;padding:1px 7px;border-radius:var(--r-pill);flex-shrink:0;}
+.mtag.unread{background:var(--red);color:#fff;}
+.mtag.replied{background:#E3F0ED;color:var(--deep);}
+.mtag.pending{background:#FBF1E1;color:#B8862F;}
+.mread{font-size:11px;color:var(--ink3);margin-top:3px;}
+.mread b{color:var(--sage);font-weight:700;}
+
+/* FAB */
+.fab{position:absolute;right:18px;bottom:88px;width:54px;height:54px;border-radius:50%;background:var(--deep);box-shadow:0 6px 18px rgba(62,124,115,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;}
+.fab svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;}
+
+/* tab bar */
+.tabbar{padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:var(--canvas);flex-shrink:0;}
+.pill{height:62px;background:var(--card);border:1px solid var(--border);border-radius:36px;display:flex;padding:4px;}
+.tab{flex:1;height:100%;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink3);}
+.tab svg{width:19px;height:19px;stroke:currentColor;fill:none;}
+.tab span{font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.tab.on{background:var(--deep);color:#fff;}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status Bar -->
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="right">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4.5" width="3" height="7.5" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.5c2.2 0 4.2.8 5.7 2.2l1.1-1.2A9 9 0 0 0 8 .5C5.2.5 2.6 1.6.8 3.4l1.1 1.2A7 7 0 0 1 8 2.5Zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.2A6 6 0 0 0 8 3.5c-1.6 0-3 .6-4.2 1.6l1.1 1.2A4.6 4.6 0 0 1 8 5.7Zm0 3.3c.7 0 1.3-.3 1.8-.7l-1.8-1.8-1.8 1.8c.5.4 1.1.7 1.8.7Z"/></svg>
+      <div class="batt"><i></i></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <div class="htitle">
+      <h1>家长沟通</h1>
+      <p>家校互联 · 三年级(2)班</p>
+    </div>
+    <div class="hact"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+  </div>
+
+  <!-- Scroll Content -->
+  <div class="scroll">
+
+    <!-- Overview -->
+    <div class="section" style="margin-bottom:18px;">
+      <div class="ovgrid">
+        <div class="ovcard red"><div class="lab">未读</div><div class="val">8</div></div>
+        <div class="ovcard deep"><div class="lab">本周已发</div><div class="val">12</div></div>
+        <div class="ovcard honey"><div class="lab">待回复</div><div class="val">3</div></div>
+      </div>
+    </div>
+
+    <!-- Template chips -->
+    <div class="section" style="margin-bottom:20px;">
+      <div class="tchips">
+        <div class="tchip"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><b>请假反馈</b></div>
+        <div class="tchip"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><b>成绩通报</b></div>
+        <div class="tchip"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><b>活动邀请</b></div>
+        <div class="tchip"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/></svg><b>表扬</b></div>
+      </div>
+    </div>
+
+    <!-- Category -->
+    <div class="section">
+      <div class="cchips">
+        <div class="cchip on">全部</div>
+        <div class="cchip">通知</div>
+        <div class="cchip">私信</div>
+        <div class="cchip">群发</div>
+      </div>
+
+      <!-- Message list -->
+      <div class="mlist">
+        <div class="mrow">
+          <div class="mic group"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-7-8-3z"/></svg><span class="mbadge"></span></div>
+          <div class="mbody">
+            <div class="mt"><b>期末家长会通知</b><span class="mtag unread">未读2</span><span class="tm">2h</span></div>
+            <div class="ms">各位家长：本周五晚7点召开线上家长会，请准时参加…</div>
+            <div class="mread">已读 <b>35/37</b></div>
+          </div>
+        </div>
+        <div class="mrow">
+          <div class="mic priv"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div class="mbody">
+            <div class="mt"><b>张明远妈妈</b><span class="mtag replied">已回复</span><span class="tm">30m</span></div>
+            <div class="ms">老师好，明远今天作业已完成并提交，谢谢您！</div>
+          </div>
+        </div>
+        <div class="mrow">
+          <div class="mic sys"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="mbadge"></span></div>
+          <div class="mbody">
+            <div class="mt"><b>系统通知 · 成绩发布</b><span class="mtag unread">未读</span><span class="tm">昨天</span></div>
+            <div class="ms">数学单元测验成绩已发布，可前往「成绩管理」查看。</div>
+          </div>
+        </div>
+        <div class="mrow">
+          <div class="mic priv"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="mbadge"></span></div>
+          <div class="mbody">
+            <div class="mt"><b>李思琪爸爸</b><span class="mtag pending">待回复</span><span class="tm">昨天</span></div>
+            <div class="ms">老师好，想了解一下孩子近期课堂表现和交友情况…</div>
+          </div>
+        </div>
+        <div class="mrow">
+          <div class="mic group"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-7-8-3z"/></svg></div>
+          <div class="mbody">
+            <div class="mt"><b>暑期阅读计划</b><span class="tm">2天前</span></div>
+            <div class="ms">推荐书目已发，请督促孩子每周完成一篇读书笔记。</div>
+            <div class="mread">已读 <b>28/37</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:18px;"></div>
+  </div>
+
+  <!-- FAB -->
+  <div class="fab"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+
+  <!-- Tab Bar -->
+  <div class="tabbar">
+    <div class="pill">
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>工作台</span></div>
+      <div class="tab on"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>班级</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>作业</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>成绩</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></svg><span>我的</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -57,4 +57,33 @@ model Session {
   token     String @id
   userId    String
   createdAt String
+}
+
+model AiLesson {
+  id         String @id
+  userId     String
+  subject    String
+  grade      String
+  title      String
+  lessonPlan String
+  pptOutline String?
+  createdAt  String
+  updatedAt  String
+}
+
+// AI 智能批改记录：教师提交的题目/标准答案 + 学生作答，豆包逐题批改后存结果。
+model GradingRecord {
+  id          String @id @default(cuid())
+  userId      String
+  subject     String
+  grade       String
+  title       String
+  studentName String @default("")
+  questions   String // JSON 数组：[ { q: 题目, answer: 标准答案 } ]
+  studentWork String // 学生作答文本
+  score       Int    @default(0)
+  maxScore    Int    @default(100)
+  feedback    String // 豆包返回的批改结果（JSON 字符串）
+  createdAt   String
+  updatedAt   String
 }

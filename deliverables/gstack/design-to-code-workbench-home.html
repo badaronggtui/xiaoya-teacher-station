@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小芽教师 - 工作台</title>
+  <style>
+    :root {
+      --canvas: #F8F6F2;
+      --card: #FFFFFF;
+      --text-primary: #2D2A26;
+      --text-secondary: #5C5147;
+      --text-tertiary: #9A8F82;
+      --primary: #6BA8A0;
+      --primary-dark: #3E7C73;
+      --honey: #D4A574;
+      --rose: #C99996;
+      --border: #DAD2C4;
+      --track: #E5E1D8;
+      --radius-card: 16px;
+      --radius-pill: 9999px;
+      --radius-input: 22px;
+      --radius-nav: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 2px 8px rgba(45, 42, 38, 0.04), 0 1px 2px rgba(45, 42, 38, 0.02);
+      --sidebar-width: 256px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .app {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      min-width: 1440px;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      flex-shrink: 0;
+    }
+
+    .workspace-switcher {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-tertiary);
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-nav);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover:not(.active) {
+      background: rgba(107, 168, 160, 0.08);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      color: currentColor;
+      flex-shrink: 0;
+    }
+
+    .nav-label {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+    }
+
+    .spacer {
+      flex: 1;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 64px;
+      padding: 0 12px;
+      border-radius: var(--radius-card);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      margin-top: 8px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--honey);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .avatar.small {
+      width: 36px;
+      height: 36px;
+      font-size: 14px;
+      background: var(--primary);
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 20px;
+    }
+
+    .user-subject {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 17px;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: var(--canvas);
+      min-width: 0;
+    }
+
+    .top-toolbar {
+      height: 64px;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 26px;
+    }
+
+    .search-bar {
+      width: 480px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      background: var(--canvas);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      color: var(--text-tertiary);
+      margin: 0 auto;
+    }
+
+    .search-bar input {
+      border: none;
+      background: transparent;
+      flex: 1;
+      outline: none;
+      font-size: 14px;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    .search-bar input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .icon-btn {
+      width: 22px;
+      height: 22px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .greeting-card {
+      background: var(--card);
+      border-radius: var(--radius-card);
+      height: 150px;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .greeting-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 35px;
+    }
+
+    .greeting-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 20px;
+    }
+
+    .bento-row {
+      margin-top: 20px;
+      display: flex;
+      gap: 20px;
+    }
+
+    .left-col {
+      width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .right-col {
+      width: 396px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      min-height: 23px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 23px;
+    }
+
+    .card-title .tag {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--primary);
+      background: rgba(107, 168, 160, 0.12);
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      line-height: 16px;
+    }
+
+    .card-title .badge {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-weight: 400;
+      line-height: 16px;
+    }
+
+    .card-link {
+      font-size: 13px;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 20px;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .card-link:hover {
+      color: var(--primary-dark);
+    }
+
+    .ai-card {
+      height: 200px;
+    }
+
+    .ai-input-wrap {
+      position: relative;
+      height: 44px;
+      margin-bottom: 12px;
+    }
+
+    .ai-input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      background: var(--canvas);
+      padding: 0 50px 0 16px;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ai-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(107, 168, 160, 0.1);
+    }
+
+    .ai-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .ai-send {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: none;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .ai-send:hover {
+      background: var(--primary-dark);
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-weight: 500;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(107, 168, 160, 0.06);
+    }
+
+    .recent-card {
+      height: 360px;
+    }
+
+    .lesson-row {
+      display: flex;
+      align-items: center;
+      height: 74px;
+      border-bottom: 1px solid rgba(218, 210, 196, 0.5);
+    }
+
+    .lesson-row:last-child {
+      border-bottom: none;
+    }
+
+    .lesson-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .lesson-dot.teal { background: var(--primary); }
+    .lesson-dot.amber { background: var(--honey); }
+    .lesson-dot.gray { background: var(--text-tertiary); }
+
+    .lesson-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .lesson-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lesson-sub {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 17px;
+    }
+
+    .lesson-date {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-right: 16px;
+      line-height: 17px;
+      flex-shrink: 0;
+    }
+
+    .status-tag {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .status-tag.done { background: rgba(107, 168, 160, 0.12); color: var(--primary); }
+    .status-tag.pending { background: rgba(212, 165, 116, 0.12); color: var(--honey); }
+    .status-tag.draft { background: rgba(154, 143, 130, 0.12); color: var(--text-tertiary); }
+
+    .stats-row {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 40px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 17px;
+    }
+
+    .mastery-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      line-height: 17px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--track);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+    }
+
+    .plan-info {
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      line-height: 19px;
+    }
+
+    .plan-remain {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 8px;
+      line-height: 17px;
+    }
+
+    .res-grid {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .res-item {
+      flex: 1;
+      height: 71px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--canvas);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .res-item:hover {
+      background: rgba(107, 168, 160, 0.08);
+    }
+
+    .res-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--primary);
+    }
+
+    .res-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 17px;
+    }
+
+    .fab {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(107, 168, 160, 0.35);
+      transition: background 0.15s ease, transform 0.15s ease;
+      z-index: 100;
+    }
+
+    .fab:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="workspace-switcher">
+        <svg class="logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 28C16 28 24 20 24 14C24 8.47715 20.4183 4 16 4C11.5817 4 8 8.47715 8 14C8 20 16 28 16 28Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 14C16 14 18 12 18 10C18 8.89543 17.1046 8 16 8C14.8954 8 14 8.89543 14 10C14 12 16 14 16 14Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 18C16 18 13 16 13 13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand">小芽教师</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-item active">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span class="nav-label">工作台</span>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <line x1="10" y1="9" x2="8" y2="9"/>
+          </svg>
+          <span class="nav-label">教案备课</span>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+          <span class="nav-label">课件制作</span>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span class="nav-label">教学计划</span>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span class="nav-label">班级学情</span>
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="nav-label">资源中心</span>
+        </div>
+      </nav>
+
+      <div class="spacer"></div>
+
+      <div class="user-card">
+        <div class="avatar">王</div>
+        <div class="user-info">
+          <span class="user-name">王敏老师</span>
+          <span class="user-subject">小学语文 · 三年级</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="top-toolbar">
+        <h1 class="page-title">工作台</h1>
+        <div class="search-bar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" placeholder="搜索教案、课件、资源…">
+        </div>
+        <div class="actions">
+          <svg class="icon-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <div class="avatar small">王</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="greeting-card">
+          <div class="greeting-title">下午好，王敏老师</div>
+          <div class="greeting-sub">7 月 14 日星期二 · 您有 2 份教案待完善、1 个班级学情待查看</div>
+        </div>
+
+        <div class="bento-row">
+          <div class="left-col">
+            <div class="card ai-card">
+              <div class="card-header">
+                <div class="card-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  AI 备课助手
+                  <span class="tag">智能</span>
+                </div>
+              </div>
+              <div class="ai-input-wrap">
+                <input class="ai-input" type="text" placeholder="让 AI 帮你写教案目标、生成课件、出练习题…">
+                <button class="ai-send" aria-label="发送">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="quick-chips">
+                <div class="chip">生成教案目标</div>
+                <div class="chip">出练习题</div>
+                <div class="chip">做课件大纲</div>
+              </div>
+            </div>
+
+            <div class="card recent-card">
+              <div class="card-header">
+                <div class="card-title">最近教案</div>
+                <a href="#" class="card-link">查看全部</a>
+              </div>
+              <div class="lesson-row">
+                <div class="lesson-dot teal"></div>
+                <div class="lesson-meta">
+                  <div class="lesson-title">《小蝌蚪找妈妈》第一课时</div>
+                  <div class="lesson-sub">语文 · 二年级</div>
+                </div>
+                <div class="lesson-date">2 天前</div>
+                <div class="status-tag done">已完善</div>
+              </div>
+              <div class="lesson-row">
+                <div class="lesson-dot amber"></div>
+                <div class="lesson-meta">
+                  <div class="lesson-title">认识人民币</div>
+                  <div class="lesson-sub">数学 · 一年级</div>
+                </div>
+                <div class="lesson-date">3 天前</div>
+                <div class="status-tag pending">待完善</div>
+              </div>
+              <div class="lesson-row">
+                <div class="lesson-dot gray"></div>
+                <div class="lesson-meta">
+                  <div class="lesson-title">植物的生长</div>
+                  <div class="lesson-sub">科学 · 三年级</div>
+                </div>
+                <div class="lesson-date">上周</div>
+                <div class="status-tag draft">草稿</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="right-col">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">班级学情</div>
+                <span class="badge">三年级 2 班</span>
+              </div>
+              <div class="stats-row">
+                <div class="stat">
+                  <div class="stat-value">87.4</div>
+                  <div class="stat-label">平均分</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-value">6人</div>
+                  <div class="stat-label">待辅导</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-value">78%</div>
+                  <div class="stat-label">掌握度</div>
+                </div>
+              </div>
+              <div class="mastery-label">掌握度 78%</div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 78%;"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">教学计划</div>
+                <span class="badge">本学期</span>
+              </div>
+              <div class="plan-info">已完成 18 / 24 课时</div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 75%;"></div>
+              </div>
+              <div class="plan-remain">剩余 6 课时待排</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">资源中心</div>
+                <a href="#" class="card-link">去逛逛 →</a>
+              </div>
+              <div class="res-grid">
+                <div class="res-item">
+                  <svg class="res-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                  <span class="res-label">课件模板</span>
+                </div>
+                <div class="res-item">
+                  <svg class="res-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <line x1="10" y1="9" x2="8" y2="9"/>
+                  </svg>
+                  <span class="res-label">习题库</span>
+                </div>
+                <div class="res-item">
+                  <svg class="res-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  <span class="res-label">绘本</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <button class="fab" aria-label="新建">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </button>
+  </div>
+</body>
+</html>

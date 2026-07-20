@@ -29,6 +29,9 @@ lib/generated/
 # ============ 临时/日志文件 ============
 nul
 *.log
+cookies.txt
+.cache/
+__health_tmp2.txt
 
 # ============ 以下源码与配置【务必保留，勿忽略】 ============
 # app/  components/  lib/  prisma/schema.prisma

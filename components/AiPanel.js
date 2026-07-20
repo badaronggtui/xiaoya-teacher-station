@@ -1,10 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useToast } from './ui/ToastProvider';
 
 /**
  * 编辑器右侧 AI 备课助手面板（真实调用 /api/ai/generate）。
+ * 响应式：
+ *  - ≥640px（sm 及以上）：右侧固定栏 w-60
+ *  - <640px：悬浮按钮 + 底部抽屉（不占文档宽度）
+ * 桌面侧栏与移动抽屉共用同一份面板内容 panelContent。
+ *
  * props:
  *  - context: { id, title, subject, kind } 供后端补全上下文
  *  - actions: [{ label, action?, href?, primary? }]
@@ -16,6 +22,11 @@ export default function AiPanel({ title = 'AI 备课助手', suggestion, context
   const [loading, setLoading] = useState(null);
   const [result, setResult] = useState(null);
   const [adopted, setAdopted] = useState(false);
+  const [open, setOpen] = useState(false);
+  const toast = useToast();
+
+  const closeBtnRef = useRef(null);
+  const fabRef = useRef(null);
 
   async function run(action, extra = {}) {
     setLoading(action);
@@ -28,16 +39,44 @@ export default function AiPanel({ title = 'AI 备课助手', suggestion, context
         body: JSON.stringify({ action, context: { ...context, ...extra } }),
       });
       const data = await res.json();
-      setResult(data.ok ? data.text : '生成失败，请重试');
+      if (data.ok) {
+        setResult(data.text);
+      } else {
+        setResult('生成失败，请重试');
+        toast.error('AI 生成失败，请稍后重试');
+      }
     } catch {
       setResult('网络错误，请稍后重试');
+      toast.error('网络错误，请稍后重试');
     } finally {
       setLoading(null);
     }
   }
 
-  return (
-    <div className="w-60 shrink-0 h-full bg-white border-l border-line p-5 flex flex-col gap-4 overflow-auto">
+  // 移动抽屉无障碍：Esc 关闭 + 锁 body 滚动 + 焦点管理
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    fabRef.current?.focus();
+  };
+
+  // 面板内容：桌面侧栏与移动抽屉共用
+  const panelContent = (
+    <>
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 rounded-lg bg-story flex items-center justify-center">✨</div>
         <div>
@@ -84,7 +123,10 @@ export default function AiPanel({ title = 'AI 备课助手', suggestion, context
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-ink">AI 生成结果</span>
             <button
-              onClick={() => navigator.clipboard?.writeText(result)}
+              onClick={() => {
+                navigator.clipboard?.writeText(result);
+                toast.info('已复制到剪贴板');
+              }}
               className="text-xs text-mutink hover:text-ink"
             >
               复制
@@ -94,7 +136,10 @@ export default function AiPanel({ title = 'AI 备课助手', suggestion, context
           <div className="mt-3">
             {!adopted ? (
               <button
-                onClick={() => setAdopted(true)}
+                onClick={() => {
+                  setAdopted(true);
+                  toast.success('已采纳到教案', { title: '采纳成功' });
+                }}
                 className="px-3 py-1 rounded-full bg-story text-ink text-xs font-bold"
               >
                 采纳
@@ -125,6 +170,70 @@ export default function AiPanel({ title = 'AI 备课助手', suggestion, context
           →
         </button>
       </div>
-    </div>
+    </>
+  );
+
+  return (
+    <>
+      {/* 桌面：右侧固定栏（≥640px 显示） */}
+      <aside className="hidden sm:flex w-60 shrink-0 h-full bg-white border-l border-line p-5 flex flex-col gap-4 overflow-auto app-scroll">
+        {panelContent}
+      </aside>
+
+      {/* 移动：悬浮按钮 + 底部抽屉（<640px 显示） */}
+      <button
+        ref={fabRef}
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="打开 AI 备课助手"
+        aria-expanded={open}
+        aria-controls="ai-drawer"
+        className="sm:hidden fixed bottom-4 right-4 z-40 w-14 h-14 rounded-full bg-story text-ink shadow-soft flex items-center justify-center text-xl active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-story"
+      >
+        ✨
+      </button>
+
+      <div
+        className={`fixed inset-0 z-50 sm:hidden ${open ? '' : 'pointer-events-none'}`}
+        aria-hidden={!open}
+      >
+        {/* 遮罩 */}
+        <div
+          onClick={close}
+          className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${
+            open ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        {/* 底部抽屉面板 */}
+        <div
+          id="ai-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="AI 备课助手"
+          className={`absolute inset-x-0 bottom-0 max-h-[82vh] bg-white rounded-t-3xl shadow-soft flex flex-col transition-transform duration-300 motion-reduce:transition-none ${
+            open ? 'translate-y-0' : 'translate-y-full'
+          }`}
+        >
+          <div className="relative px-5 pt-3 shrink-0">
+            <div className="w-10 h-1.5 rounded-full bg-line mx-auto" />
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onClick={close}
+              aria-label="关闭 AI 备课助手"
+              className="absolute right-4 top-2 w-8 h-8 rounded-lg flex items-center justify-center text-mutink hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-story"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          <div className="flex-1 overflow-auto app-scroll px-5 pb-6 pt-2 flex flex-col gap-4">
+            {panelContent}
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

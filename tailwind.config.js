@@ -23,6 +23,25 @@ module.exports = {
         soft: '0 10px 28px rgba(60, 50, 30, 0.10)',
         card: '0 2px 10px rgba(60, 50, 30, 0.06)',
       },
+      keyframes: {
+        'toast-in': {
+          '0%': { opacity: '0', transform: 'translateY(-8px) scale(0.98)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+      },
+      animation: {
+        'toast-in': 'toast-in 0.25s ease-out',
+        'fade-up': 'fade-up 0.4s ease-out both',
+        'fade-in': 'fade-in 0.3s ease-out both',
+      },
     },
   },
   plugins: [],

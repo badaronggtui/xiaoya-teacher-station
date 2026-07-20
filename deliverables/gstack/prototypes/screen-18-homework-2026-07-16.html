@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>作业管理 · 小学教师智能体工作站（第18屏）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --canvas:#F8F6F2;
+    --card:#FFFFFF;
+    --ink:#2D2A26;
+    --ink-2:#5C5147;
+    --ink-3:#9A8F82;
+    --sage:#6BA8A0;
+    --sage-deep:#3E7C73;
+    --honey:#D4A574;
+    --line:#DAD2C4;
+    --danger:#C0584A;
+    --r-card:12px;
+    --r-btn:8px;
+    --r-pill:999px;
+    --shadow:0 2px 10px rgba(45,42,38,.06);
+    --shadow-lg:0 8px 24px rgba(45,42,38,.12);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+  body{
+    background:linear-gradient(180deg,#EFEBE4 0%,#E7E1D8 100%);
+    min-height:100vh;display:flex;justify-content:center;align-items:flex-start;
+    padding:28px 12px;color:var(--ink);
+  }
+  .phone{
+    width:390px;height:844px;background:var(--canvas);border-radius:44px;
+    overflow:hidden;position:relative;box-shadow:var(--shadow-lg);
+    border:1px solid rgba(255,255,255,.6);
+  }
+  .screen{height:100%;overflow-y:auto;overflow-x:hidden;}
+  .screen::-webkit-scrollbar{width:0;}
+
+  /* status bar */
+  .statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:14px;font-weight:700;color:var(--ink);}
+  .statusbar .right{display:flex;gap:6px;align-items:center;}
+  .statusbar svg{display:block;}
+
+  /* header */
+  .app-header{position:sticky;top:0;z-index:20;background:var(--canvas);
+    padding:2px 16px 12px;}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;height:44px;}
+  .icon-btn{width:36px;height:36px;border-radius:var(--r-pill);display:flex;
+    align-items:center;justify-content:center;background:var(--card);
+    border:1px solid var(--line);color:var(--ink-2);cursor:pointer;}
+  .title-wrap{display:flex;flex-direction:column;align-items:center;line-height:1.1;}
+  .title-wrap h1{font-size:18px;font-weight:700;color:var(--ink);}
+  .title-wrap .sub{font-size:11px;color:var(--ink-3);margin-top:2px;font-weight:500;}
+  .nav-actions{display:flex;gap:8px;}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 16px 14px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+    padding:12px 10px;text-align:center;box-shadow:var(--shadow);}
+  .stat .num{font-size:22px;font-weight:900;font-family:"Outfit",sans-serif;line-height:1;}
+  .stat .num.amber{color:var(--honey);}
+  .stat .num.sage{color:var(--sage-deep);}
+  .stat .num.deep{color:var(--sage-deep);}
+  .stat .lbl{font-size:11px;color:var(--ink-3);margin-top:6px;font-weight:500;}
+
+  /* segmented */
+  .segmented{display:flex;gap:6px;margin:0 16px 14px;background:#EDE7DE;
+    padding:4px;border-radius:var(--r-pill);}
+  .seg{flex:1;text-align:center;padding:8px 0;font-size:13px;font-weight:600;
+    color:var(--ink-3);border-radius:var(--r-pill);cursor:pointer;transition:.15s;}
+  .seg.active{background:var(--card);color:var(--sage-deep);box-shadow:var(--shadow);}
+
+  /* list */
+  .hw-list{padding:0 16px 120px;display:flex;flex-direction:column;gap:12px;}
+  .hw-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+    padding:14px;box-shadow:var(--shadow);}
+  .hw-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .subject{font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);}
+  .subject.yuwen{background:rgba(62,124,115,.12);color:var(--sage-deep);}
+  .subject.shuxue{background:rgba(107,168,160,.18);color:#2F6F66;}
+  .subject.yingyu{background:rgba(212,165,116,.20);color:#A9742F;}
+  .status{font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);}
+  .status.tijiao{background:rgba(212,165,116,.20);color:#A9742F;}
+  .status.pigai{background:rgba(107,168,160,.18);color:var(--sage-deep);}
+  .status.yijiezhi{background:rgba(192,88,74,.12);color:var(--danger);}
+  .status.wancheng{background:rgba(62,124,115,.12);color:var(--sage-deep);}
+  .hw-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px;line-height:1.35;}
+  .hw-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);
+    margin-bottom:10px;flex-wrap:wrap;}
+  .hw-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--ink-3);}
+  .progress-row{display:flex;align-items:center;gap:10px;}
+  .pbar{flex:1;height:6px;background:#EFE9E0;border-radius:var(--r-pill);overflow:hidden;}
+  .pbar > i{display:block;height:100%;border-radius:var(--r-pill);}
+  .pbar > i.sage{background:linear-gradient(90deg,var(--sage),var(--sage-deep));}
+  .pbar > i.amber{background:linear-gradient(90deg,var(--honey),#C08A4A);}
+  .pbar > i.danger{background:var(--danger);}
+  .pcount{font-size:12px;font-weight:700;color:var(--ink-2);font-family:"Outfit",sans-serif;white-space:nowrap;}
+  .hw-actions{display:flex;gap:8px;margin-top:12px;}
+  .btn-ghost{flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:600;
+    border-radius:var(--r-btn);border:1px solid var(--line);color:var(--ink-2);
+    background:var(--canvas);cursor:pointer;}
+  .btn-solid{flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:700;
+    border-radius:var(--r-btn);border:none;color:#fff;
+    background:linear-gradient(90deg,var(--sage),var(--sage-deep));cursor:pointer;}
+
+  /* FAB */
+  .fab{position:absolute;right:18px;bottom:78px;width:56px;height:56px;border-radius:50%;
+    background:linear-gradient(135deg,var(--sage),var(--sage-deep));color:#fff;
+    display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);
+    cursor:pointer;z-index:30;border:none;}
+  .fab svg{display:block;}
+
+  /* tab bar */
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--card);
+    border-top:1px solid var(--line);display:flex;justify-content:space-around;
+    align-items:center;padding-bottom:8px;z-index:25;}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-3);
+    font-size:10px;font-weight:500;cursor:pointer;}
+  .tab.active{color:var(--sage-deep);font-weight:700;}
+  .tab svg{display:block;}
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen">
+      <!-- status bar -->
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.5l5.6-7A9 9 0 0 0 8 1 9 9 0 0 0 2.4 4.5z" opacity=".35"/><path d="M8 11.5l3.2-4A5 5 0 0 0 8 5 5 5 0 0 0 4.8 7.5z"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="3" width="15" height="6" rx="1.5" fill="currentColor"/><rect x="23.5" y="4" width="1.6" height="4" rx="1" fill="currentColor"/></svg>
+        </div>
+      </div>
+
+      <!-- header -->
+      <div class="app-header">
+        <div class="nav-row">
+          <div class="icon-btn" title="返回">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg>
+          </div>
+          <div class="title-wrap">
+            <h1>作业管理</h1>
+            <span class="sub">三年级 · 本周 7.14 – 7.20</span>
+          </div>
+          <div class="nav-actions">
+            <div class="icon-btn" title="搜索">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+            </div>
+            <div class="icon-btn" title="筛选">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- stats -->
+        <div class="stats">
+          <div class="stat"><div class="num amber">12</div><div class="lbl">待批改</div></div>
+          <div class="stat"><div class="num sage">5</div><div class="lbl">进行中</div></div>
+          <div class="stat"><div class="num deep">28</div><div class="lbl">待提交</div></div>
+        </div>
+
+        <!-- segmented -->
+        <div class="segmented">
+          <div class="seg active">全部</div>
+          <div class="seg">待提交</div>
+          <div class="seg">待批改</div>
+          <div class="seg">已结束</div>
+        </div>
+      </div>
+
+      <!-- homework list -->
+      <div class="hw-list">
+
+        <!-- card 1 -->
+        <div class="hw-card">
+          <div class="hw-top">
+            <span class="subject yuwen">语文</span>
+            <span class="status tijiao">待提交</span>
+          </div>
+          <div class="hw-title">《春》生字抄写与默写</div>
+          <div class="hw-meta">
+            <span>三年级(2)班</span><span class="dot"></span>
+            <span>截止 7月18日 18:00</span>
+          </div>
+          <div class="progress-row">
+            <div class="pbar"><i class="amber" style="width:91%"></i></div>
+            <span class="pcount">32 / 35</span>
+          </div>
+          <div class="hw-actions">
+            <div class="btn-ghost">提醒未交 (3)</div>
+            <div class="btn-solid">查看提交</div>
+          </div>
+        </div>
+
+        <!-- card 2 -->
+        <div class="hw-card">
+          <div class="hw-top">
+            <span class="subject shuxue">数学</span>
+            <span class="status pigai">待批改</span>
+          </div>
+          <div class="hw-title">单元测验卷 · 分数的初步</div>
+          <div class="hw-meta">
+            <span>三年级(2)班</span><span class="dot"></span>
+            <span>截止 7月17日 已收齐</span>
+          </div>
+          <div class="progress-row">
+            <div class="pbar"><i class="sage" style="width:23%"></i></div>
+            <span class="pcount">批改 8 / 35</span>
+          </div>
+          <div class="hw-actions">
+            <div class="btn-solid">去批改</div>
+          </div>
+        </div>
+
+        <!-- card 3 -->
+        <div class="hw-card">
+          <div class="hw-top">
+            <span class="subject yingyu">英语</span>
+            <span class="status yijiezhi">已截止</span>
+          </div>
+          <div class="hw-title">Unit 5 单词听写</div>
+          <div class="hw-meta">
+            <span>三年级(2)班</span><span class="dot"></span>
+            <span>截止 7月16日 已逾期</span>
+          </div>
+          <div class="progress-row">
+            <div class="pbar"><i class="danger" style="width:86%"></i></div>
+            <span class="pcount">30 / 35</span>
+          </div>
+          <div class="hw-actions">
+            <div class="btn-ghost">查看未交 (5)</div>
+            <div class="btn-ghost">延期收作业</div>
+          </div>
+        </div>
+
+        <!-- card 4 -->
+        <div class="hw-card">
+          <div class="hw-top">
+            <span class="subject yuwen">语文</span>
+            <span class="status pigai">进行中</span>
+          </div>
+          <div class="hw-title">读后感《小王子》</div>
+          <div class="hw-meta">
+            <span>三年级(1)班</span><span class="dot"></span>
+            <span>截止 7月20日 18:00</span>
+          </div>
+          <div class="progress-row">
+            <div class="pbar"><i class="amber" style="width:36%"></i></div>
+            <span class="pcount">12 / 33</span>
+          </div>
+          <div class="hw-actions">
+            <div class="btn-ghost">查看提交</div>
+          </div>
+        </div>
+
+        <!-- card 5 -->
+        <div class="hw-card">
+          <div class="hw-top">
+            <span class="subject shuxue">数学</span>
+            <span class="status wancheng">已完成</span>
+          </div>
+          <div class="hw-title">几何图形手抄报</div>
+          <div class="hw-meta">
+            <span>三年级(1)班</span><span class="dot"></span>
+            <span>截止 7月12日 已归档</span>
+          </div>
+          <div class="progress-row">
+            <div class="pbar"><i class="sage" style="width:100%"></i></div>
+            <span class="pcount">35 / 35</span>
+          </div>
+          <div class="hw-actions">
+            <div class="btn-ghost">成绩分布</div>
+            <div class="btn-ghost">导出名单</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" title="发布作业">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+
+    <!-- tab bar -->
+    <div class="tabbar">
+      <div class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>工作台</span>
+      </div>
+      <div class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M4 9h16M9 5v14"/></svg>
+        <span>资源</span>
+      </div>
+      <div class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a6 6 0 0 1 6 6c0 3-2 4-2 7H8c0-3-2-4-2-7a6 6 0 0 1 6-6z"/><path d="M10 20h4"/></svg>
+        <span>AI助手</span>
+      </div>
+      <div class="tab active">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-3.5 4-3.5"/></svg>
+        <span>班级</span>
+      </div>
+      <div class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span>我的</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

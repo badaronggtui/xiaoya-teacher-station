@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>发布作业表单 · 小学教师智能体工作站（第21屏）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --canvas:#F8F6F2; --card:#FFFFFF; --ink:#2D2A26; --ink-2:#5C5147; --ink-3:#9A8F82;
+    --sage:#6BA8A0; --sage-deep:#3E7C73; --honey:#D4A574; --line:#DAD2C4; --danger:#C0584A;
+    --r-card:12px; --r-btn:8px; --r-pill:999px;
+    --shadow:0 2px 10px rgba(45,42,38,.06); --shadow-lg:0 8px 24px rgba(45,42,38,.12);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+  body{background:linear-gradient(180deg,#EFEBE4,#E7E1D8);min-height:100vh;
+    display:flex;justify-content:center;align-items:flex-start;padding:28px 12px;color:var(--ink);}
+  .phone{width:390px;height:844px;background:var(--canvas);border-radius:44px;overflow:hidden;
+    position:relative;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.6);}
+  .screen{height:100%;overflow-y:auto;overflow-x:hidden;}
+  .screen::-webkit-scrollbar{width:0;}
+
+  .statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:14px;font-weight:700;}
+  .statusbar .right{display:flex;gap:6px;align-items:center;}
+  .statusbar svg{display:block;}
+
+  .app-header{position:sticky;top:0;z-index:20;background:var(--canvas);padding:2px 16px 10px;}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;height:44px;}
+  .icon-btn{width:36px;height:36px;border-radius:var(--r-pill);display:flex;align-items:center;
+    justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink-2);cursor:pointer;}
+  .title-wrap{text-align:center;line-height:1.1;}
+  .title-wrap h1{font-size:17px;font-weight:700;}
+  .title-wrap .sub{font-size:11px;color:var(--ink-3);margin-top:2px;font-weight:500;}
+  .draft-btn{padding:8px 13px;font-size:13px;font-weight:700;border:1px solid var(--line);
+    border-radius:var(--r-btn);background:var(--card);color:var(--ink-2);cursor:pointer;}
+
+  /* form */
+  .form{padding:4px 16px 130px;display:flex;flex-direction:column;gap:16px;}
+  .field{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+    padding:13px;box-shadow:var(--shadow);}
+  .field > .lbl{font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:10px;display:flex;
+    align-items:center;justify-content:space-between;}
+  .field > .lbl .hint{font-size:11px;font-weight:500;color:var(--ink-3);}
+  .text-input{width:100%;border:none;background:var(--canvas);border-radius:var(--r-btn);
+    padding:11px 12px;font-size:14px;color:var(--ink);font-family:inherit;}
+  .text-input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--sage);}
+  .text-area{width:100%;border:none;background:var(--canvas);border-radius:var(--r-btn);
+    padding:11px 12px;font-size:14px;color:var(--ink);font-family:inherit;resize:none;height:70px;line-height:1.5;}
+  .text-area:focus{outline:none;box-shadow:inset 0 0 0 1px var(--sage);}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{font-size:13px;font-weight:600;padding:8px 14px;border-radius:var(--r-pill);
+    border:1px solid var(--line);background:var(--canvas);color:var(--ink-2);cursor:pointer;}
+  .chip.on{background:rgba(107,168,160,.16);border-color:var(--sage);color:var(--sage-deep);}
+
+  /* deadline row */
+  .dl-row{display:flex;align-items:center;gap:10px;}
+  .dl-ico{width:34px;height:34px;border-radius:10px;background:rgba(107,168,160,.14);
+    color:var(--sage-deep);display:flex;align-items:center;justify-content:center;flex:none;}
+  .dl-main{flex:1;}
+  .dl-main .d1{font-size:14px;font-weight:700;color:var(--ink);}
+  .dl-main .d2{font-size:11px;color:var(--ink-3);margin-top:2px;}
+  .dl-edit{font-size:12px;font-weight:700;color:var(--sage-deep);cursor:pointer;}
+
+  /* toggle row */
+  .tog-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;}
+  .tog-row:not(:last-child){border-bottom:1px dashed var(--line);}
+  .tog-row .t-lbl{font-size:13px;font-weight:600;color:var(--ink);}
+  .tog-row .t-sub{font-size:11px;color:var(--ink-3);margin-top:2px;}
+  .switch{width:46px;height:27px;border-radius:var(--r-pill);background:#DAD2C4;position:relative;
+    flex:none;cursor:pointer;transition:.2s;}
+  .switch.on{background:linear-gradient(90deg,var(--sage),var(--sage-deep));}
+  .switch i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s;}
+  .switch.on i{left:22px;}
+
+  /* ai row */
+  .ai-row{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(107,168,160,.16),rgba(62,124,115,.10));
+    border:1px solid rgba(107,168,160,.4);border-radius:var(--r-card);padding:11px 13px;}
+  .ai-row .ai-ico{flex:none;width:30px;height:30px;border-radius:50%;
+    background:linear-gradient(135deg,var(--sage),var(--sage-deep));color:#fff;display:flex;
+    align-items:center;justify-content:center;}
+  .ai-row .ai-txt{flex:1;font-size:12px;color:var(--sage-deep);font-weight:600;line-height:1.4;}
+  .ai-row .ai-go{flex:none;padding:7px 12px;font-size:12px;font-weight:700;border-radius:var(--r-btn);
+    border:none;background:var(--sage-deep);color:#fff;cursor:pointer;}
+
+  /* bottom action */
+  .bottom-action{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 24px;
+    background:linear-gradient(180deg,rgba(248,246,242,0),var(--canvas) 40%);z-index:24;
+    display:flex;gap:10px;}
+  .btn-ghost{flex:1;text-align:center;padding:13px 0;font-size:14px;font-weight:700;
+    border:1px solid var(--line);border-radius:var(--r-btn);background:var(--card);color:var(--ink-2);cursor:pointer;}
+  .btn-solid{flex:1.6;text-align:center;padding:13px 0;font-size:14px;font-weight:700;
+    border:none;border-radius:var(--r-btn);color:#fff;
+    background:linear-gradient(90deg,var(--sage),var(--sage-deep));cursor:pointer;box-shadow:var(--shadow-lg);}
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.5l5.6-7A9 9 0 0 0 8 1 9 9 0 0 0 2.4 4.5z" opacity=".35"/><path d="M8 11.5l3.2-4A5 5 0 0 0 8 5 5 5 0 0 0 4.8 7.5z"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="3" width="15" height="6" rx="1.5" fill="currentColor"/><rect x="23.5" y="4" width="1.6" height="4" rx="1" fill="currentColor"/></svg>
+        </div>
+      </div>
+
+      <div class="app-header">
+        <div class="nav-row">
+          <div class="icon-btn" title="返回">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg>
+          </div>
+          <div class="title-wrap">
+            <h1>发布作业</h1>
+            <span class="sub">新课标 · 三年级</span>
+          </div>
+          <button class="draft-btn">存草稿</button>
+        </div>
+      </div>
+
+      <div class="form">
+        <!-- title -->
+        <div class="field">
+          <div class="lbl">作业标题</div>
+          <input class="text-input" value="《春》生字抄写与默写" />
+        </div>
+
+        <!-- subject -->
+        <div class="field">
+          <div class="lbl">学科</div>
+          <div class="chips">
+            <span class="chip on">语文</span>
+            <span class="chip">数学</span>
+            <span class="chip">英语</span>
+            <span class="chip">科学</span>
+            <span class="chip">美术</span>
+          </div>
+        </div>
+
+        <!-- class -->
+        <div class="field">
+          <div class="lbl">班级<span class="hint">可多选 · 已选 2</span></div>
+          <div class="chips">
+            <span class="chip on">三年级(1)班</span>
+            <span class="chip on">三年级(2)班</span>
+            <span class="chip">三年级(3)班</span>
+          </div>
+        </div>
+
+        <!-- type -->
+        <div class="field">
+          <div class="lbl">作业类型</div>
+          <div class="chips">
+            <span class="chip on">书面</span>
+            <span class="chip">听写</span>
+            <span class="chip">背诵</span>
+            <span class="chip">阅读</span>
+            <span class="chip">实践</span>
+          </div>
+        </div>
+
+        <!-- deadline -->
+        <div class="field">
+          <div class="lbl">截止时间</div>
+          <div class="dl-row">
+            <div class="dl-ico">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+            </div>
+            <div class="dl-main">
+              <div class="d1">7月18日 周五 18:00</div>
+              <div class="d2">距截止还有 2 天</div>
+            </div>
+            <span class="dl-edit">修改</span>
+          </div>
+        </div>
+
+        <!-- toggles -->
+        <div class="field">
+          <div class="tog-row">
+            <div>
+              <div class="t-lbl">逾期自动提醒</div>
+              <div class="t-sub">截止前 1 天与逾期当天推送家长</div>
+            </div>
+            <div class="switch on"><i></i></div>
+          </div>
+          <div class="tog-row">
+            <div>
+              <div class="t-lbl">需要家长签字</div>
+              <div class="t-sub">提交时上传签字照片</div>
+            </div>
+            <div class="switch"><i></i></div>
+          </div>
+          <div class="tog-row">
+            <div>
+              <div class="t-lbl">允许迟交</div>
+              <div class="t-sub">逾期后仍可提交并标记</div>
+            </div>
+            <div class="switch"><i></i></div>
+          </div>
+        </div>
+
+        <!-- AI assist -->
+        <div class="ai-row">
+          <div class="ai-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9z"/></svg>
+          </div>
+          <div class="ai-txt">AI 一键生成题目<br/>或从资源库选题</div>
+          <button class="ai-go">生成</button>
+        </div>
+
+        <!-- description -->
+        <div class="field">
+          <div class="lbl">作业说明<span class="hint">选填</span></div>
+          <textarea class="text-area" placeholder="示例：抄写第 3 课生字 3 遍，并默写一遍，家长签字。">抄写第 3 课生字每个 3 遍，默写一遍；读音易错字请用红笔圈出。</textarea>
+        </div>
+      </div>
+
+      <div class="bottom-action">
+        <button class="btn-ghost">预览</button>
+        <button class="btn-solid">发布作业</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我的课表 · 小学教师智能体工作站（第22屏）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --canvas:#F8F6F2; --card:#FFFFFF; --ink:#2D2A26; --ink-2:#5C5147; --ink-3:#9A8F82;
+    --sage:#6BA8A0; --sage-deep:#3E7C73; --honey:#D4A574; --line:#DAD2C4;
+    --r-card:12px; --r-btn:8px; --r-pill:999px;
+    --shadow:0 2px 10px rgba(45,42,38,.06); --shadow-lg:0 8px 24px rgba(45,42,38,.12);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+  body{background:linear-gradient(180deg,#EFEBE4,#E7E1D8);min-height:100vh;
+    display:flex;justify-content:center;align-items:flex-start;padding:28px 12px;color:var(--ink);}
+  .phone{width:390px;height:844px;background:var(--canvas);border-radius:44px;overflow:hidden;
+    position:relative;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.6);}
+  .screen{height:100%;overflow-y:auto;overflow-x:hidden;}
+  .screen::-webkit-scrollbar{width:0;}
+
+  .statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:14px;font-weight:700;}
+  .statusbar .right{display:flex;gap:6px;align-items:center;}
+  .statusbar svg{display:block;}
+
+  .app-header{position:sticky;top:0;z-index:20;background:var(--canvas);padding:2px 16px 8px;}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;height:44px;}
+  .icon-btn{width:36px;height:36px;border-radius:var(--r-pill);display:flex;align-items:center;
+    justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink-2);cursor:pointer;}
+  .title-wrap{text-align:center;line-height:1.1;}
+  .title-wrap h1{font-size:17px;font-weight:700;}
+  .title-wrap .sub{font-size:11px;color:var(--ink-3);margin-top:2px;font-weight:500;}
+  .week-switch{display:flex;align-items:center;gap:8px;}
+  .wk-btn{width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--line);
+    color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;}
+
+  /* week label */
+  .week-label{margin:2px 16px 10px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-pill);padding:8px;text-align:center;font-size:12px;font-weight:600;color:var(--sage-deep);
+    box-shadow:var(--shadow);}
+  .week-label b{font-family:"Outfit",sans-serif;}
+
+  /* grid */
+  .grid-wrap{margin:0 12px 14px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-card);padding:8px;box-shadow:var(--shadow);}
+  .grid{display:grid;grid-template-columns:40px repeat(5,1fr);gap:4px;}
+  .g-head{text-align:center;font-size:12px;font-weight:700;padding:6px 0;border-radius:var(--r-btn);}
+  .g-head.weekday{background:rgba(107,168,160,.12);color:var(--ink-2);}
+  .g-head.today{background:linear-gradient(135deg,var(--sage),var(--sage-deep));color:#fff;box-shadow:var(--shadow);}
+  .g-time{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:10px;color:var(--ink-3);line-height:1.2;padding:4px 0;}
+  .g-time b{font-family:"Outfit",sans-serif;font-size:11px;color:var(--ink-2);}
+  .g-cell{border-radius:var(--r-btn);padding:5px 3px;min-height:50px;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+  .g-cell .sj{font-size:12px;font-weight:700;line-height:1.1;}
+  .g-cell .cl{font-size:8px;font-weight:500;margin-top:2px;opacity:.8;}
+  .c-yuwen{background:rgba(62,124,115,.14);color:#3E7C73;}
+  .c-shuxue{background:rgba(107,168,160,.20);color:#2F6F66;}
+  .c-yingyu{background:rgba(212,165,116,.22);color:#A9742F;}
+  .c-tiyu{background:rgba(125,166,192,.22);color:#3E6E88;}
+  .c-kexue{background:rgba(125,166,192,.14);color:#3E6E88;}
+  .c-yinyue{background:rgba(199,160,200,.22);color:#8A5C8C;}
+  .c-meishu{background:rgba(212,165,116,.16);color:#A9742F;}
+  .c-other{background:rgba(154,143,130,.12);color:#5C5147;}
+  .g-cell.today-col{box-shadow:inset 0 0 0 1.5px rgba(62,124,115,.35);}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 16px 14px;padding:0 4px;}
+  .lg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-2);font-weight:500;}
+  .lg .dot{width:9px;height:9px;border-radius:3px;}
+
+  /* tab bar */
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--card);
+    border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;
+    padding-bottom:8px;z-index:25;}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-3);
+    font-size:10px;font-weight:500;cursor:pointer;}
+  .tab.active{color:var(--sage-deep);font-weight:700;}
+  .tab svg{display:block;}
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4" width="3" height="8" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.5l5.6-7A9 9 0 0 0 8 1 9 9 0 0 0 2.4 4.5z" opacity=".35"/><path d="M8 11.5l3.2-4A5 5 0 0 0 8 5 5 5 0 0 0 4.8 7.5z"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="3" width="15" height="6" rx="1.5" fill="currentColor"/><rect x="23.5" y="4" width="1.6" height="4" rx="1" fill="currentColor"/></svg>
+        </div>
+      </div>
+
+      <div class="app-header">
+        <div class="nav-row">
+          <div class="icon-btn" title="返回">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg>
+          </div>
+          <div class="title-wrap">
+            <h1>我的课表</h1>
+            <span class="sub">三年级(2)班 · 班主任</span>
+          </div>
+          <div class="week-switch">
+            <div class="wk-btn">‹</div>
+            <div class="wk-btn">›</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="week-label">第 <b>18</b> 周 · 7月14日 – 7月18日（周三为今日）</div>
+
+      <div class="grid-wrap">
+        <div class="grid">
+          <div class="g-head"></div>
+          <div class="g-head weekday">周一</div>
+          <div class="g-head weekday">周二</div>
+          <div class="g-head today">周三</div>
+          <div class="g-head weekday">周四</div>
+          <div class="g-head weekday">周五</div>
+
+          <!-- period 1 -->
+          <div class="g-time"><b>1</b>08:20</div>
+          <div class="g-cell c-yuwen"><span class="sj">语文</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-shuxue"><span class="sj">数学</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yuwen today-col"><span class="sj">语文</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yingyu"><span class="sj">英语</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-shuxue"><span class="sj">数学</span><span class="cl">3(2)</span></div>
+
+          <!-- period 2 -->
+          <div class="g-time"><b>2</b>09:10</div>
+          <div class="g-cell c-shuxue"><span class="sj">数学</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yuwen"><span class="sj">语文</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yuwen today-col"><span class="sj">语文</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-shuxue"><span class="sj">数学</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yuwen"><span class="sj">语文</span><span class="cl">3(2)</span></div>
+
+          <!-- period 3 -->
+          <div class="g-time"><b>3</b>10:10</div>
+          <div class="g-cell c-tiyu"><span class="sj">体育</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-kexue"><span class="sj">科学</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-shuxue today-col"><span class="sj">数学</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yuwen"><span class="sj">语文</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yingyu"><span class="sj">英语</span><span class="cl">3(2)</span></div>
+
+          <!-- period 4 -->
+          <div class="g-time"><b>4</b>11:00</div>
+          <div class="g-cell c-yingyu"><span class="sj">英语</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yuwen"><span class="sj">语文</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-tiyu today-col"><span class="sj">体育</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-meishu"><span class="sj">美术</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yinyue"><span class="sj">音乐</span><span class="cl">3(2)</span></div>
+
+          <!-- period 5 -->
+          <div class="g-time"><b>5</b>14:00</div>
+          <div class="g-cell c-yinyue"><span class="sj">音乐</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-other"><span class="sj">信息</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-yingyu today-col"><span class="sj">英语</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-kexue"><span class="sj">科学</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-other"><span class="sj">班队</span><span class="cl">3(2)</span></div>
+
+          <!-- period 6 -->
+          <div class="g-time"><b>6</b>14:50</div>
+          <div class="g-cell c-meishu"><span class="sj">美术</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-other"><span class="sj">班会</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-other today-col"><span class="sj">阅读</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-tiyu"><span class="sj">体育</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-other"><span class="sj">自习</span><span class="cl">3(2)</span></div>
+
+          <!-- period 7 -->
+          <div class="g-time"><b>7</b>15:40</div>
+          <div class="g-cell c-other"><span class="sj">自习</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-other"><span class="sj">自习</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-other today-col"><span class="sj">自习</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-other"><span class="sj">自习</span><span class="cl">3(2)</span></div>
+          <div class="g-cell c-other"><span class="sj">劳动</span><span class="cl">3(2)</span></div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span class="lg"><span class="dot" style="background:#3E7C73"></span>语文</span>
+        <span class="lg"><span class="dot" style="background:#6BA8A0"></span>数学</span>
+        <span class="lg"><span class="dot" style="background:#D4A574"></span>英语</span>
+        <span class="lg"><span class="dot" style="background:#7DA6C0"></span>体育/科学</span>
+        <span class="lg"><span class="dot" style="background:#C7A0C8"></span>音乐</span>
+        <span class="lg"><span class="dot" style="background:#9A8F82"></span>其他</span>
+      </div>
+
+      <div class="tabbar">
+        <div class="tab active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>工作台</span></div>
+        <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M4 9h16M9 5v14"/></svg><span>资源</span></div>
+        <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a6 6 0 0 1 6 6c0 3-2 4-2 7H8c0-3-2-4-2-7a6 6 0 0 1 6-6z"/><path d="M10 20h4"/></svg><span>AI助手</span></div>
+        <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-3.5 4-3.5"/></svg><span>班级</span></div>
+        <div class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>我的</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
