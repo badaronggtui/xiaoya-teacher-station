@@ -1030,6 +1030,16 @@
                 <input id="kb-file" type="file" multiple style="display:none" onchange="onFile(this)" />
                 <div style="font-size:12px;margin-top:8px">支持 docx / pdf / pptx / xlsx / md · 演示环境仅做前端展示</div>
               </div>
+              <div id="kb-progress" style="display:none;margin-bottom:16px;background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px 16px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <div style="font-size:13px;font-weight:600;color:var(--ink2)" id="kb-pr-title">正在处理…</div>
+                  <div style="font-size:12px;color:var(--ink3)" id="kb-pr-count">0 / 0</div>
+                </div>
+                <div style="height:8px;background:var(--soft);border-radius:6px;overflow:hidden;border:1px solid var(--border)">
+                  <div id="kb-pr-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--deep));transition:width .25s ease"></div>
+                </div>
+                <div style="font-size:12px;color:var(--ink3);margin-top:6px" id="kb-pr-stage">准备中…</div>
+              </div>
               <div class="card" style="padding:0;overflow:hidden" id="kb-doc-list"></div>
             </div>
             <!-- 右：文档预览 -->
@@ -2126,16 +2136,45 @@
     const files = [...input.files];
     if(!files.length) return;
     const kbId = ACTIVE_KB;
+    const prBox = document.getElementById('kb-progress');
+    const prBar = document.getElementById('kb-pr-bar');
+    const prTitle = document.getElementById('kb-pr-title');
+    const prCount = document.getElementById('kb-pr-count');
+    const prStage = document.getElementById('kb-pr-stage');
+    const total = files.length;
+    const setCount = function(i){ prCount.textContent = i + ' / ' + total; };
+    const setStage = function(t){ prStage.textContent = t; };
+    const setBar = function(p){ prBar.style.width = Math.max(0,Math.min(100,p)) + '%'; };
+    prBox.style.display = 'block';
+    setCount(0); setStage('准备中…'); setBar(0);
+
     if(sb && currentUser && kbId && kbId!=='demo' && !String(kbId).startsWith('__')){
-      toast('正在上传并解析 '+files.length+' 个文件…');
-      for(const f of files){ await uploadKbFile(kbId, f); }
-    } else {
+      let idx = 0;
       for(const f of files){
+        idx++;
+        setCount(idx);
+        prTitle.textContent = '上传：' + f.name;
+        await uploadKbFile(kbId, f, { setStage:setStage, setBar:setBar });
+      }
+      setStage('全部完成 ✓'); setBar(100);
+      setTimeout(function(){ prBox.style.display='none'; }, 1200);
+      toast('已处理 '+total+' 个文件');
+    } else {
+      let idx = 0;
+      for(const f of files){
+        idx++;
+        setCount(idx);
+        prTitle.textContent = '处理：' + f.name;
+        setStage('演示态解析中…'); setBar(20);
+        await new Promise(function(r){ setTimeout(r, 280); });
         const ext = (f.name.split('.').pop()||'doc').toLowerCase();
         const id = 'u'+Date.now()+Math.floor(Math.random()*1000);
         KB_DEMO_DOCS.unshift({id:id, name:f.name, type:ext, date:'刚刚', status:'处理中', chunks:['演示态：文件仅前端展示，未真实上传到 Storage'], refs:['备课助手']});
+        setBar(100); setStage('演示态：已完成前端展示');
       }
       KB_DOCS_BY['demo'] = KB_DEMO_DOCS;
+      setStage('演示环境完成（未真实入库）'); setBar(100);
+      setTimeout(function(){ prBox.style.display='none'; }, 1200);
       toast('演示环境：文件仅前端展示，未真实入库');
     }
     input.value = '';
@@ -2165,25 +2204,39 @@
     return chunks.length ? chunks : [String(text||'').slice(0, size)];
   }
   // 真实上传：Storage 桶 + 文本抽取 + 切块 + 向量化 + 入库
-  async function uploadKbFile(kbId, file){
+  async function uploadKbFile(kbId, file, ctx){
+    ctx = ctx || { setStage:function(){}, setBar:function(){} };
     const ext = (file.name.split('.').pop()||'doc').toLowerCase();
     const safeName = file.name.replace(/[^\w.\-\u4e00-\u9fa5]/g,'_');
     const path = currentUser.id + '/kb/' + kbId + '/' + Date.now() + '_' + safeName;
+    ctx.setStage('① 上传到 Storage…');
     try{
-      const { error: upErr } = await sb.storage.from('courseware').upload(path, file, { upsert:true, contentType: file.type||'application/octet-stream' });
-      if(upErr){ toast('上传失败：'+upErr.message); return; }
-    }catch(e){ toast('上传异常：'+e.message); return; }
-
+      const { error: upErr } = await sb.storage.from('courseware').upload(path, file, {
+        upsert:true,
+        contentType: file.type||'application/octet-stream',
+        onUploadProgress: function(e){
+          const pct = e && e.total ? Math.round((e.loaded / e.total) * 60) : 55;
+          ctx.setBar(pct);
+        }
+      });
+      if(upErr){ ctx.setStage('上传失败：'+upErr.message); toast('上传失败：'+upErr.message); return; }
+    }catch(e){ ctx.setStage('上传异常：'+e.message); toast('上传异常：'+e.message); return; }
+    ctx.setBar(60); ctx.setStage('② 写入元数据…');
     const row = await addKbDoc(kbId, file.name, ext);
-    if(!row){ toast('元数据写入失败'); return; }
+    if(!row){ ctx.setStage('元数据写入失败'); toast('元数据写入失败'); return; }
     await updateKbDoc(row.id, { storage_path: path, size: formatBytes(file.size), status:'已入库' });
     KB_DOC_BY_ID[row.id] = { id:row.id, kb_id:kbId, name:file.name, type:ext, status:'已入库', size:formatBytes(file.size), storage_path:path };
 
     const text = KB_TEXT_EXT.indexOf(ext)>=0 ? await readFileText(file) : '';
     if(text && text.trim()){
+      ctx.setStage('③ 抽取文本并切块…'); ctx.setBar(72);
       const chunks = chunkText(text, 800);
       let embedded = 0;
-      for(const c of chunks){
+      for(let i=0;i<chunks.length;i++){
+        const c = chunks[i];
+        const base = 75 + Math.round((i / chunks.length) * 23);
+        ctx.setStage('④ 向量化 '+(i+1)+'/'+chunks.length+' 块…');
+        ctx.setBar(base);
         let emb = null;
         try{ emb = await kbEmbed(c); }catch(e){ console.warn('embed fail', e); }
         await addKbChunk(kbId, row.id, c, emb);
@@ -2193,12 +2246,14 @@
       await updateKbDoc(row.id, { content: text.slice(0,20000), status: finalStatus });
       KB_DOC_BY_ID[row.id].status = finalStatus;
       KB_DOC_BY_ID[row.id].chunks = chunks;
-      toast('已上传 '+file.name+' · '+(embedded?('已向量化 '+embedded+' 块'):'已入库（未配置向量化）'));
+      ctx.setBar(100);
+      ctx.setStage(embedded ? ('完成 · 已向量化 '+embedded+' 块 ✓') : '完成 · 已入库（未配置向量化）');
     } else {
       const st = '已上传（暂不支持解析，仅存桶）';
       await updateKbDoc(row.id, { status: st });
       KB_DOC_BY_ID[row.id].status = st;
-      toast('已上传到 Storage：'+file.name+'（二进制暂未解析）');
+      ctx.setBar(100);
+      ctx.setStage('完成 · 已存桶（二进制暂未解析）');
     }
   }
 
