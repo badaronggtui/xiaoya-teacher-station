@@ -340,6 +340,8 @@
   .kb-list .kb-item:hover{background:#F2EEE8;}
   .kb-list .kb-item.active{background:var(--primary);color:#fff;}
   .kb-list .kb-item .n{font-size:12px;opacity:.7;}
+  .doc-del{margin-left:8px;border:none;background:transparent;color:var(--ink3);cursor:pointer;font-size:13px;line-height:1;padding:7px 9px;border-radius:8px;transition:background .15s,color .15s;flex:0 0 auto;}
+  .doc-del:hover{background:#FDECEA;color:#c0392b;}
   .doc-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
   .doc-row:last-child{border-bottom:0;}
   .doc-row:hover{background:#F2EEE8;}
@@ -1296,6 +1298,32 @@
 
   // ---- 知识库向量化检索 DAL ----
   async function updateKbDoc(id, patch){ if(!sb) return; await sb.from('kb_docs').update(patch).eq('id', id); }
+  // 删除文档：清 Storage 文件 + 删元数据（kb_chunks 由 doc_id 外键 ON DELETE CASCADE 自动清理）
+  async function deleteKbFile(docId){
+    if(!sb || !currentUser) return false;
+    const d = KB_DOC_BY_ID[docId];
+    if(d && d.storage_path){
+      try{ await sb.storage.from('courseware').remove([d.storage_path]); }catch(e){ console.warn('remove storage failed', e); }
+    }
+    const { error } = await sb.from('kb_docs').delete().eq('id', docId);
+    return !error;
+  }
+  async function confirmDeleteDoc(docId){
+    const d = KB_DOC_BY_ID[docId];
+    if(!d) return;
+    if(!window.confirm('确定删除文档「'+d.name+'」吗？\n该操作会同时移除 Storage 文件与向量化切块，不可恢复。')) return;
+    const isReal = sb && currentUser && docId && !String(docId).startsWith('demo') && !String(docId).startsWith('u');
+    if(isReal){
+      const ok = await deleteKbFile(docId);
+      if(!ok){ toast('删除失败，请检查 Supabase 配置'); return; }
+    }
+    delete KB_DOC_BY_ID[docId];
+    if(KB_DOCS_BY[ACTIVE_KB]){ KB_DOCS_BY[ACTIVE_KB] = KB_DOCS_BY[ACTIVE_KB].filter(function(x){ return x.id!==docId; }); }
+    const kb = KB_LIST.find(function(k){ return k.id===ACTIVE_KB; });
+    if(kb && kb.doc_count>0){ kb.doc_count--; }
+    await selectKb(ACTIVE_KB);
+    toast('已删除「'+d.name+'」');
+  }
   async function addKbChunk(kbId, docId, content, embedding){
     if(!sb||!currentUser) return null;
     const row = { kb_id:kbId, doc_id:docId, user_id:currentUser.id, content: content };
@@ -2127,8 +2155,10 @@
       const stTxt = d.status || '处理中';
       return '<div class="doc-row clickable" id="doc-'+d.id+'" onclick="showDoc(\''+d.id+'\')">'
         + '<div class="doc-ico"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><use href="#ic-doc"/></svg></div>'
-        + '<div class="doc-meta"><b>'+d.name+'</b><p>'+d.type+sizeTxt+refTxt+dateTxt+'</p></div>'
-        + '<span class="chip '+chip+'">'+stTxt+'</span></div>';
+        + '<div class="doc-meta"><b>'+escapeChatHtml(d.name)+'</b><p>'+d.type+sizeTxt+refTxt+dateTxt+'</p></div>'
+        + '<span class="chip '+chip+'">'+stTxt+'</span>'
+        + '<button class="doc-del" title="删除文档" onclick="event.stopPropagation();confirmDeleteDoc(\''+d.id+'\')">✕</button>'
+        + '</div>';
     }).join('');
     showDoc(docs[0].id);
   }
@@ -2276,7 +2306,8 @@
         + '<div style="font-size:13px;font-weight:600;margin:14px 0 8px">可被以下智能体引用</div>'
         + refs.map(function(r2){return '<span class="kb-ref">'+r2+'</span>';}).join('')
         + '<button class="btn-primary" style="width:100%;justify-content:center;margin-top:16px" onclick="useKbInCourseware(\''+d.id+'\')">加入课件素材 →</button>'
-        + '<button class="btn-ghost" style="width:100%;justify-content:center;margin-top:8px">引用到智能体</button>';
+        + '<button class="btn-ghost" style="width:100%;justify-content:center;margin-top:8px">引用到智能体</button>'
+        + '<button class="btn-ghost" style="width:100%;justify-content:center;margin-top:8px;color:#c0392b" onclick="confirmDeleteDoc(\''+d.id+'\')">🗑 删除文档</button>';
     };
     if(chunks){ renderPreview(chunks); }
     else if(isReal){
