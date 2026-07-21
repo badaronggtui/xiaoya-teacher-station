@@ -465,8 +465,9 @@
     </div>
 
     <div class="nav-group">
-      <div class="label">账户</div>
+      <div class="label">账户 · <span id="user-name"></span></div>
       <button class="nav-item" onclick="showFrame('f-account-hub')"><svg class="ico"><use href="#ic-gear"/></svg>设置 · 账户</button>
+      <button class="nav-item" onclick="handleLogout()"><svg class="ico"><use href="#ic-user"/></svg>退出登录</button>
     </div>
 
     <div class="nav-group">
@@ -486,11 +487,13 @@
           <p>备课、课件、学情、批改、智能体——<br/>一个工作台，把重复的事交给 AI。</p>
         </div>
         <div class="right">
-          <h2>欢迎回来，李老师</h2>
-          <input class="field" placeholder="手机号 / 邮箱" />
-          <input class="field" type="password" placeholder="密码" />
-          <button class="btn-primary" style="justify-content:center">登 录</button>
-          <div class="note">测试环境 · 任意账号即可进入</div>
+          <h2>登录 / 注册</h2>
+          <input class="field" id="auth-email" placeholder="邮箱" />
+          <input class="field" type="password" id="auth-pass" placeholder="密码（至少 6 位）" />
+          <div id="auth-msg" class="note"></div>
+          <button class="btn-primary" style="justify-content:center;width:100%" onclick="handleLogin()">登 录</button>
+          <button class="btn-ghost" style="justify-content:center;width:100%" onclick="handleSignup()">注册新账号</button>
+          <div class="note">账号与数据存于你的 Supabase 项目（在文件顶部配置 URL / Key）</div>
         </div>
       </section>
 
@@ -506,9 +509,11 @@
         <div class="grid2">
           <div class="mini">
             <h4><svg class="ti"><use href="#ic-book"/></svg>最近教案</h4>
-            <div class="row"><span>《小蝌蚪找妈妈》第一课时</span><span class="chip green">已完善</span></div>
-            <div class="row"><span>《春》第一单元</span><span class="chip teal">草稿</span></div>
-            <div class="row"><span>《寓言二则》</span><span class="chip gray">待开始</span></div>
+            <div id="recent-lessons">
+              <div class="row"><span>《小蝌蚪找妈妈》第一课时</span><span class="chip green">已完善</span></div>
+              <div class="row"><span>《春》第一单元</span><span class="chip teal">草稿</span></div>
+              <div class="row"><span>《寓言二则》</span><span class="chip gray">待开始</span></div>
+            </div>
           </div>
           <div class="mini">
             <h4><svg class="ti"><use href="#ic-chart"/></svg>班级学情速览</h4>
@@ -546,7 +551,8 @@
             <svg class="ico" style="width:20px;height:20px"><use href="#ic-back"/></svg>
             <div class="crumb">教案备课 &nbsp;/&nbsp; <b>《小蝌蚪找妈妈》第一课时</b></div>
             <div class="spacer"></div>
-            <span class="saved">已自动保存</span>
+            <span class="saved" id="save-state">已自动保存</span>
+            <button class="btn-ghost" onclick="saveCurrentLesson()">☁ 保存到云端</button>
             <button class="btn-primary"><svg class="ico" style="width:16px;height:16px;stroke:#fff"><use href="#ic-export"/></svg>导出 HTML</button>
           </div>
           <div class="work">
@@ -752,6 +758,7 @@
                 <div class="pop-item" onclick="exportReport('image')"><svg class="ico"><use href="#ic-chart"/></svg>导出图片</div>
               </div>
             </div>
+            <button class="btn-ghost" onclick="saveCurrentAnalytics()" style="margin-left:8px">☁ 保存到云端</button>
           </div>
           <div style="padding:24px">
             <div class="kpi-grid">
@@ -840,9 +847,12 @@
               </div>
             </div>
             <div class="col-main">
-              <div style="margin-bottom:16px">
-                <h2 style="font-size:18px;font-weight:700" id="rp-title">三年级 2 班 · 期中分析</h2>
-                <div class="muted" id="rp-date">数据更新于 2026-07-14 · 共 42 名学生</div>
+              <div style="margin-bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+                <div>
+                  <h2 style="font-size:18px;font-weight:700" id="rp-title">三年级 2 班 · 期中分析</h2>
+                  <div class="muted" id="rp-date">数据更新于 2026-07-14 · 共 42 名学生</div>
+                </div>
+                <button class="btn-ghost" onclick="saveCurrentAnalytics()">☁ 保存到云端</button>
               </div>
               <div class="kpi-grid">
                 <div class="kpi"><div class="v" id="rp-avg">86.5</div><div class="l">平均分</div><div class="muted" style="color:var(--deep)" id="rp-avg-d">↑ 3.2 较上月</div></div>
@@ -877,6 +887,13 @@
                   <div class="bd-item"><span>待提升</span><b>6 名</b></div>
                   </div>
                 </div>
+              </div>
+              <div class="card" style="margin-top:16px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                  <h3 style="margin:0">🤖 AI 学情分析</h3>
+                  <button class="btn-primary" style="padding:6px 14px;font-size:12px" onclick="generateClassAnalysis(curClass)">让 AI 分析本班 →</button>
+                </div>
+                <div id="an-ai-report" style="margin-top:12px;font-size:13px;line-height:1.8;color:var(--ink2);white-space:pre-wrap">点击「让 AI 分析本班」，将基于本班真实数据生成薄弱点归因、预警名单与分层建议，并自动保存到云端。</div>
               </div>
             </div>
           </div>
@@ -997,13 +1014,7 @@
             <div class="col-side" style="width:220px;flex:0 0 220px">
               <div class="card">
                 <h4>我的知识库</h4>
-                <div class="kb-list">
-                  <div class="kb-item active" data-lib="0" onclick="selectKb(this)">我的资料库 <span class="n">32</span></div>
-                  <div class="kb-item" data-lib="1" onclick="selectKb(this)">学科知识库 · 语文 <span class="n">45</span></div>
-                  <div class="kb-item" data-lib="2" onclick="selectKb(this)">班级学情档案 <span class="n">12</span></div>
-                  <div class="kb-item" data-lib="3" onclick="selectKb(this)">教研组沉淀 <span class="n">28</span></div>
-                  <div class="kb-item" data-lib="4" onclick="selectKb(this)">共享知识库 <span class="n">61</span></div>
-                </div>
+                <div class="kb-list" id="kb-list"></div>
               </div>
             </div>
             <!-- 中：文档列表 -->
@@ -1019,38 +1030,7 @@
                 <input id="kb-file" type="file" multiple style="display:none" onchange="onFile(this)" />
                 <div style="font-size:12px;margin-top:8px">支持 docx / pdf / pptx / xlsx / md · 演示环境仅做前端展示</div>
               </div>
-<div class="card" style="padding:0;overflow:hidden">
-                <div class="doc-row clickable active" id="doc-0" data-lib="0 1 4" onclick="showDoc(0)">
-                  <div class="doc-ico"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><use href="#ic-doc"/></svg></div>
-                  <div class="doc-meta"><b>《春》教学设计.docx</b><p>教案 · 1.2 MB · 关联 备课助手 · 2026-07-12</p></div>
-                  <span class="chip green">已向量化</span>
-                </div>
-                <div class="doc-row clickable" id="doc-1" data-lib="0 2 4" onclick="showDoc(1)">
-                  <div class="doc-ico"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><use href="#ic-doc"/></svg></div>
-                  <div class="doc-meta"><b>三年级月考卷.pdf</b><p>试卷 · 2.4 MB · 关联 学情分析 · 2026-07-10</p></div>
-                  <span class="chip green">已向量化</span>
-                </div>
-                <div class="doc-row clickable" id="doc-2" data-lib="0 4" onclick="showDoc(2)">
-                  <div class="doc-ico"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><use href="#ic-slides"/></svg></div>
-                  <div class="doc-meta"><b>小蝌蚪找妈妈.pptx</b><p>课件 · 8.6 MB · 关联 课件生成 · 2026-07-08</p></div>
-                  <span class="chip honey">处理中</span>
-                </div>
-                <div class="doc-row clickable" id="doc-3" data-lib="0 1 4" onclick="showDoc(3)">
-                  <div class="doc-ico"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><use href="#ic-edit"/></svg></div>
-                  <div class="doc-meta"><b>古诗词鉴赏素材.md</b><p>素材 · 320 KB · 关联 备课助手 · 2026-07-05</p></div>
-                  <span class="chip green">已向量化</span>
-                </div>
-                <div class="doc-row clickable" id="doc-4" data-lib="0 2 4" onclick="showDoc(4)">
-                  <div class="doc-ico"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><use href="#ic-grid"/></svg></div>
-                  <div class="doc-meta"><b>班级通讯录.xlsx</b><p>档案 · 64 KB · 关联 班级管理 · 2026-06-30</p></div>
-                  <span class="chip green">已向量化</span>
-                </div>
-                <div class="doc-row clickable" id="doc-5" data-lib="0 3 4" onclick="showDoc(5)">
-                  <div class="doc-ico"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><use href="#ic-user"/></svg></div>
-                  <div class="doc-meta"><b>教研组活动记录.docx</b><p>教研 · 1.1 MB · 关联 教研员 · 2026-06-28</p></div>
-                  <span class="chip green">已向量化</span>
-                </div>
-              </div>
+              <div class="card" style="padding:0;overflow:hidden" id="kb-doc-list"></div>
             </div>
             <!-- 右：文档预览 -->
             <div class="col-side" style="width:320px;flex:0 0 320px">
@@ -1200,7 +1180,173 @@
   </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  /* ===== Supabase 接入配置（部署前填写你的项目 URL / Anon Key） ===== */
+  const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  const sb = (typeof supabase !== 'undefined' && SUPABASE_URL && SUPABASE_URL !== 'YOUR_SUPABASE_URL')
+    ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  /* ===== 向量化检索配置（可选）=====
+     知识库文档上传到 Storage 后，会抽取文本切块并生成 embedding 以支持语义检索（RAG）。
+     不配置也能用：文档仍真实上传到 Storage 桶，检索自动回退为关键词匹配。
+     配置方式二选一：
+       A. Supabase Edge Function：endpoint = 'https://<项目>.supabase.co/functions/v1/embed'，apiKey = anon key，model 任意
+       B. OpenAI 兼容 /v1/embeddings：endpoint = 'https://api.openai.com/v1/embeddings'，apiKey = sk-...，model = 'text-embedding-3-small'
+  */
+  const EMBEDDINGS_CONFIG = {
+    endpoint: 'YOUR_EMBEDDINGS_ENDPOINT',
+    apiKey:   'YOUR_EMBEDDINGS_API_KEY',
+    model:    'text-embedding-3-small',
+    dim:      1536
+  };
+  function embeddingsEnabled(){ return !!EMBEDDINGS_CONFIG.endpoint && EMBEDDINGS_CONFIG.endpoint.indexOf('YOUR_')!==0; }
+  // 调用 embedding 服务，返回 number[] 或 null（失败/未配置）
+  async function kbEmbed(text){
+    if(!embeddingsEnabled()) return null;
+    try{
+      const res = await fetch(EMBEDDINGS_CONFIG.endpoint, {
+        method:'POST',
+        headers:{'Content-Type':'application/json', 'Authorization':'Bearer '+EMBEDDINGS_CONFIG.apiKey},
+        body: JSON.stringify({ input: text, model: EMBEDDINGS_CONFIG.model })
+      });
+      if(!res.ok) throw new Error('embed HTTP '+res.status);
+      const j = await res.json();
+      const arr = j && j.data && j.data[0] && j.data[0].embedding;
+      return Array.isArray(arr) ? arr : null;
+    }catch(e){ console.warn('kbEmbed failed', e); return null; }
+  }
+
+  let currentUser = null;
+
+  function setAuthMsg(t, ok){
+    const e=document.getElementById('auth-msg');
+    if(e){ e.textContent=t; e.style.color = ok ? 'var(--deep)' : 'var(--rose)'; }
+  }
+  async function handleLogin(){
+    if(!sb){ setAuthMsg('尚未配置 Supabase（见文件顶部 SUPABASE_URL）', false); return; }
+    const email=(document.getElementById('auth-email').value||'').trim();
+    const pass=document.getElementById('auth-pass').value||'';
+    if(!email||!pass){ setAuthMsg('请输入邮箱和密码', false); return; }
+    setAuthMsg('登录中…', true);
+    const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+    if(error){ setAuthMsg(error.message, false); } else { setAuthMsg('登录成功，正在进入…', true); }
+  }
+  async function handleSignup(){
+    if(!sb){ setAuthMsg('尚未配置 Supabase', false); return; }
+    const email=(document.getElementById('auth-email').value||'').trim();
+    const pass=document.getElementById('auth-pass').value||'';
+    if(!email||!pass){ setAuthMsg('请输入邮箱和密码', false); return; }
+    if(pass.length<6){ setAuthMsg('密码至少 6 位', false); return; }
+    setAuthMsg('注册中…', true);
+    const { error } = await sb.auth.signUp({ email, password: pass });
+    if(error){ setAuthMsg(error.message, false); }
+    else { setAuthMsg('注册成功！如开启邮箱确认请先验证再登录', true); }
+  }
+  async function handleLogout(){
+    if(sb){ try{ await sb.auth.signOut(); }catch(e){} }
+    currentUser=null;
+    const un=document.getElementById('user-name'); if(un) un.textContent='';
+    showFrame('f-login');
+  }
+  function updateUserUI(u){
+    const el=document.getElementById('user-name');
+    if(el) el.textContent = u ? (u.email||'老师') : '';
+  }
+  async function initAuth(){
+    if(!sb){ showFrame('f-home'); updateUserUI(null); ensureKbLoaded(); return; }
+    try{
+      const { data } = await sb.auth.getSession();
+      currentUser = data.session ? data.session.user : null;
+    }catch(e){ currentUser=null; }
+    updateUserUI(currentUser);
+    if(currentUser){ showFrame('f-home'); renderRecentLessons(); loadMyPrompts(); ensureKbLoaded(); } else { showFrame('f-login'); }
+    sb.auth.onAuthStateChange((_e, session)=>{
+      currentUser = session ? session.user : null;
+      updateUserUI(currentUser);
+      if(currentUser){ showFrame('f-home'); renderRecentLessons(); loadMyPrompts(); ensureKbLoaded(); } else { showFrame('f-login'); }
+    });
+  }
+  if(document.readyState!=='loading'){ initAuth(); }
+  else { document.addEventListener('DOMContentLoaded', initAuth); }
+
+  /* ===================== 数据访问层（Supabase CRUD，未配置 sb 时安全返回 null/[]） ===================== */
+  async function loadLessonPlans(){ if(!sb) return null; const {data,error}=await sb.from('lesson_plans').select('*').order('updated_at',{ascending:false}); return error?null:(data||[]); }
+  async function saveLessonPlan(p){ if(!sb||!currentUser) return null;
+    if(p.id){ const {data,error}=await sb.from('lesson_plans').update({title:p.title,grade:p.grade,subject:p.subject,status:p.status,content:p.content}).eq('id',p.id).select().single(); return error?null:data; }
+    const {data,error}=await sb.from('lesson_plans').insert({user_id:currentUser.id,title:p.title,grade:p.grade,subject:p.subject,status:p.status,content:p.content}).select().single(); return error?null:data; }
+  async function deleteLessonPlan(id){ if(!sb) return; await sb.from('lesson_plans').delete().eq('id',id); }
+
+  async function loadKnowledgeBases(){ if(!sb) return null; const {data,error}=await sb.from('knowledge_bases').select('*').order('created_at',{ascending:false}); return error?null:(data||[]); }
+  async function createKnowledgeBase(name){ if(!sb||!currentUser) return null; const {data,error}=await sb.from('knowledge_bases').insert({user_id:currentUser.id,name}).select().single(); return error?null:data; }
+  async function deleteKnowledgeBase(id){ if(!sb) return; await sb.from('knowledge_bases').delete().eq('id',id); }
+  async function loadKbDocs(kbId){ if(!sb) return []; const {data,error}=await sb.from('kb_docs').select('*').eq('kb_id',kbId).order('created_at',{ascending:false}); return error?[]:(data||[]); }
+  async function addKbDoc(kbId,name,type){ if(!sb||!currentUser) return null; const {data,error}=await sb.from('kb_docs').insert({kb_id:kbId,user_id:currentUser.id,name,type,status:'processing'}).select().single(); return error?null:data; }
+
+  // ---- 知识库向量化检索 DAL ----
+  async function updateKbDoc(id, patch){ if(!sb) return; await sb.from('kb_docs').update(patch).eq('id', id); }
+  async function addKbChunk(kbId, docId, content, embedding){
+    if(!sb||!currentUser) return null;
+    const row = { kb_id:kbId, doc_id:docId, user_id:currentUser.id, content: content };
+    if(Array.isArray(embedding)) row.embedding = embedding;
+    const { data, error } = await sb.from('kb_chunks').insert(row).select().single();
+    return error ? null : data;
+  }
+  async function searchKbChunks(queryEmbedding, kbId, topK){
+    if(!sb || !Array.isArray(queryEmbedding)) return [];
+    const { data, error } = await sb.rpc('match_kb_chunks', {
+      query_embedding: queryEmbedding, target_kb: kbId, match_threshold: 0.3, match_count: topK||5
+    });
+    return error ? [] : (data||[]);
+  }
+  async function searchKbChunksKeyword(query, kbId, topK){
+    if(!sb) return [];
+    const q = '%'+query.replace(/\s+/g,'%')+'%';
+    const { data, error } = await sb.from('kb_chunks').select('id,doc_id,content').eq('kb_id', kbId).ilike('content', q).limit(topK||5);
+    return error ? [] : (data||[]);
+  }
+  async function getKbFileUrl(storagePath){
+    if(!sb || !storagePath) return null;
+    const { data } = sb.storage.from('courseware').createSignedUrl(storagePath, 3600);
+    return data ? data.signedUrl : null;
+  }
+
+  async function loadPrompts(){ if(!sb) return null; const {data,error}=await sb.from('prompts').select('*').order('created_at',{ascending:false}); return error?null:(data||[]); }
+  async function addPrompt(text){ if(!sb||!currentUser) return null; const {data,error}=await sb.from('prompts').insert({user_id:currentUser.id,text}).select().single(); return error?null:data; }
+  async function deletePrompt(id){ if(!sb) return; await sb.from('prompts').delete().eq('id',id); }
+
+  async function loadChatSessions(agentKey){ if(!sb) return []; let q=sb.from('chat_sessions').select('*').order('created_at',{ascending:false}); if(agentKey) q=q.eq('agent_key',agentKey); const {data,error}=await q; return error?[]:(data||[]); }
+  async function createChatSession(agentKey,title){ if(!sb||!currentUser) return null; const {data,error}=await sb.from('chat_sessions').insert({user_id:currentUser.id,agent_key:agentKey,title}).select().single(); return error?null:data; }
+  async function loadChatMessages(sessionId){ if(!sb) return []; const {data,error}=await sb.from('chat_messages').select('*').eq('session_id',sessionId).order('created_at',{ascending:true}); return error?[]:(data||[]); }
+  async function addChatMessage(sessionId,role,content){ if(!sb||!currentUser) return null; const {data,error}=await sb.from('chat_messages').insert({session_id:sessionId,user_id:currentUser.id,role,content}).select().single(); return error?null:data; }
+
+  /* 学情报告：同一老师按班级 upsert（user_id+class_name 唯一索引去重） */
+  async function loadAnalyticsReports(){ if(!sb) return null; const {data,error}=await sb.from('analytics_reports').select('*').order('created_at',{ascending:false}); return error?null:(data||[]); }
+  async function saveAnalyticsReport(className, dataObj){ if(!sb||!currentUser) return null; const {data,error}=await sb.from('analytics_reports').upsert({user_id:currentUser.id, class_name:className, data:dataObj},{onConflict:'user_id,class_name'}).select().single(); return error?null:(data||null); }
+  async function deleteAnalyticsReport(id){ if(!sb) return false; const {error}=await sb.from('analytics_reports').delete().eq('id',id); return !error; }
+
+  /* 备课：当前编辑区保存云端 + 首页最近教案动态渲染 */
+  async function saveCurrentLesson(){
+    if(!sb||!currentUser){ toast('请先登录后再保存到云端'); return; }
+    const tEl=document.querySelector('#t-lesson-plan .crumb b');
+    const title=tEl?tEl.textContent:'未命名教案';
+    const panel=document.getElementById('t-lesson-plan');
+    const html=panel?panel.innerHTML:'';
+    const plan={ title:title, grade:'', subject:'', status:'draft', content:{html:html} };
+    if(window._curLessonId) plan.id=window._curLessonId;
+    const saved=await saveLessonPlan(plan);
+    if(saved){ window._curLessonId=saved.id; const s=document.getElementById('save-state'); if(s) s.textContent='已存云端 ✓'; toast('已保存到云端'); renderRecentLessons(); }
+    else { toast('保存失败，请确认 Supabase 配置'); }
+  }
+  async function renderRecentLessons(){
+    const box=document.getElementById('recent-lessons'); if(!box) return;
+    if(!sb||!currentUser) return; // 未登录保留静态 demo 展示
+    const list=await loadLessonPlans();
+    if(!list||!list.length){ box.innerHTML='<div class="row"><span>暂无教案，去备课中心创建</span></div>'; return; }
+    box.innerHTML=list.slice(0,3).map(function(p){ return '<div class="row"><span>'+escapeHtml(p.title)+'</span><span class="chip gray">云端</span></div>'; }).join('');
+  }
+
   function fitFrame(f){
     if(!f) return;
     const fw=parseInt(f.dataset.w), fh=parseInt(f.dataset.h);
@@ -1215,6 +1361,8 @@
     document.querySelectorAll('.frame-view').forEach(s=>s.classList.remove('active'));
     const el=document.getElementById(id);
     if(el){ el.classList.add('active'); fitFrame(el); }
+    if(id==='f-lesson-hub'){ loadChatInto('lesson', document.getElementById('lessonConv'), chatState.lesson, '<div class="bubble ai">你好，我是备课助手。描述你的课文与课时，我来生成教案。</div>'); }
+    if(id==='f-analytics-hub'){ ensureAnalyticsLoaded(); }
     document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
     // 高亮对应导航
     const map={'f-login':'登录页','f-home':'工作台首页','f-lesson-hub':'备课中心',
@@ -1234,6 +1382,7 @@
       if(b.getAttribute('onclick').includes(tabId)) b.classList.add('active');
     });
     fitFrame(hub);
+    if(tabId==='t-ag-chat'){ loadChatInto('workspace', document.getElementById('wsConv'), chatState.ws, '<div class="bubble ai">你好，我是小芽 AI 助手。新的对话已开始，有什么可以帮你的？</div>'); }
   }
   window.addEventListener('resize',()=>{
     const active=document.querySelector('.frame-view.active');
@@ -1385,11 +1534,17 @@
     input.value='';
     const tb=thinkingBubble(conv);
     const name=currentAgent, model=currentModel;
+    const st=chatState.agent; const agentKey=name||'通用助手';
+    let full='';
     setTimeout(async function(){ tb.remove();
       const b=newAIBubble(conv, model);
-      await callLLM({agent:name, model:model, prompt:txt,
-        onToken:function(t){ appendToBubble(b, t); },
-        onError:function(e){ appendToBubble(b, '<br>⚠️ 真实模型调用失败（'+e.message+'），已回退本地演示。'); }});
+      const kbCtx = await retrieveKbContext(raw, detectKbRef(txt));
+      const finalPrompt = (kbCtx ? kbCtx+'\n\n' : '') + txt;
+      await callLLM({agent:name, model:model, prompt:finalPrompt,
+        onToken:function(t){ full+=t; appendToBubble(b, t); },
+        onError:function(e){ appendToBubble(b, '<br>⚠️ 真实模型调用失败（'+e.message+'），已回退本地演示。'); },
+        onDone:async function(){ if(sb&&currentUser&&full){ try{ if(!st.id){ const s=await createChatSession(agentKey, txt.slice(0,24)); if(s) st.id=s.id; } if(st.id){ await addChatMessage(st.id,'user',txt); await addChatMessage(st.id,'assistant',full); } }catch(e){ console.warn('save agent chat failed', e); } } }
+      });
     }, 900);
   }
   let planVer=0, cwVer=0;
@@ -1434,6 +1589,7 @@
     list.querySelectorAll('.sess').forEach(function(x){x.classList.remove('active');});
     s.classList.add('active');
     const conv=document.getElementById('wsConv'); if(conv){ conv.innerHTML='<div class="bubble ai">你好，我是小芽 AI 助手。新的对话已开始，有什么可以帮你的？</div>'; conv.scrollTop=0; }
+    chatState.ws.id=null;   // 新建对话：下次发送将创建新会话
     toast('已新建对话');
     clearAttachments();
   }
@@ -1519,11 +1675,12 @@
     const tb=thinkingBubble(conv);
     const it=detectIntent(txt);
     const route={'plan':'备课助手','exercise':'备课助手','courseware':'课件生成','activity':'备课助手','grade':'批改助手','analytics':'学情分析','oral':'口语陪练','class':'班级管理'}[it]||'';
-    const model=currentModel;
+    const model=currentModel; const st=chatState.ws; const agentKey='workspace';
+    let full='';
+    const doCall=async function(ag){ const kbCtx=await retrieveKbContext(raw, detectKbRef(txt)); const finalPrompt=(kbCtx?kbCtx+'\n\n':'')+txt; await callLLM({agent:ag, model:model, prompt:finalPrompt, onToken:function(t){ full+=t; appendToBubble(b,t); }, onError:function(e){ appendToBubble(b,'<br>⚠️ 真实模型调用失败（'+e.message+'），已回退本地演示。'); }, onDone:async function(){ if(sb&&currentUser&&full){ try{ if(!st.id){ const s=await createChatSession(agentKey, txt.slice(0,24)); if(s) st.id=s.id; } if(st.id){ await addChatMessage(st.id,'user',txt); await addChatMessage(st.id,'assistant',full); } }catch(e){ console.warn('save ws chat failed', e); } } } }); };
     setTimeout(async function(){ tb.remove();
       const b=newAIBubble(conv, model);
-      if(route) await callLLM({agent:route, model:model, prompt:txt, onToken:function(t){ appendToBubble(b,t); }, onError:function(e){ appendToBubble(b,'<br>⚠️ 真实模型调用失败（'+e.message+'），已回退本地演示。'); }});
-      else await callLLM({agent:'', model:model, prompt:txt, onToken:function(t){ appendToBubble(b,t); }, onError:function(e){ appendToBubble(b,'<br>⚠️ 真实模型调用失败（'+e.message+'），已回退本地演示。'); }});
+      if(route) await doCall(route); else await doCall('');
     }, 850);
   }
   function sendLessonChat(input){
@@ -1532,15 +1689,43 @@
     const me=document.createElement('div'); me.className='bubble me'; me.style.marginLeft='auto'; me.textContent=txt; conv.appendChild(me);
     input.value='';
     const tb=thinkingBubble(conv);
-    const model=currentModel;
+    const model=currentModel; const st=chatState.lesson; const agentKey='lesson';
+    let full='';
     setTimeout(async function(){ tb.remove();
       const b=newAIBubble(conv, model);
-      await callLLM({agent:'备课助手', model:model, prompt:txt, onToken:function(t){ appendToBubble(b,t); }, onError:function(e){ appendToBubble(b,'<br>⚠️ 真实模型调用失败（'+e.message+'），已回退本地演示。'); }});
+      const kbCtx=await retrieveKbContext(raw, detectKbRef(txt));
+      const finalPrompt=(kbCtx?kbCtx+'\n\n':'')+txt;
+      await callLLM({agent:'备课助手', model:model, prompt:finalPrompt, onToken:function(t){ full+=t; appendToBubble(b,t); }, onError:function(e){ appendToBubble(b,'<br>⚠️ 真实模型调用失败（'+e.message+'），已回退本地演示。'); }, onDone:async function(){ if(sb&&currentUser&&full){ try{ if(!st.id){ const s=await createChatSession(agentKey, txt.slice(0,24)); if(s) st.id=s.id; } if(st.id){ await addChatMessage(st.id,'user',txt); await addChatMessage(st.id,'assistant',full); } }catch(e){ console.warn('save lesson chat failed', e); } } } });
     }, 850);
   }
   let currentAgent='';
   let currentModel='Hy3';
   let currentSkillKb='软件工坊';
+
+  /* 对话历史持久化（Supabase chat_sessions / chat_messages） */
+  const chatState = { agent:{id:null}, ws:{id:null}, lesson:{id:null} };
+  const chatLoadToken = {};
+  function escapeChatHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function renderMsg(m){
+    if(m.role==='user') return '<div class="bubble me" style="margin-left:auto">'+escapeChatHtml(m.content)+'</div>';
+    return '<div class="bubble ai">'+escapeChatHtml(m.content)+'</div>';
+  }
+  async function loadChatInto(agentKey, convEl, stateObj, welcomeHtml){
+    if(!convEl||!agentKey) return;
+    if(!sb||!currentUser) return;            // 演示态：保留现有欢迎语，不落库
+    const myToken=(chatLoadToken[agentKey]||0)+1; chatLoadToken[agentKey]=myToken;
+    try{
+      const sessions=await loadChatSessions(agentKey);
+      if(myToken!==chatLoadToken[agentKey]) return;
+      if(sessions&&sessions.length){
+        const sid=sessions[0].id; stateObj.id=sid;
+        const msgs=await loadChatMessages(sid);
+        if(myToken!==chatLoadToken[agentKey]) return;
+        if(msgs&&msgs.length){ convEl.innerHTML=msgs.map(renderMsg).join(''); convEl.scrollTop=convEl.scrollHeight; return; }
+      }
+      convEl.innerHTML=welcomeHtml||''; stateObj.id=null;
+    }catch(e){ console.warn('loadChatInto failed', e); }
+  }
 
   /* ============ 真实大模型接入层（预留 / 可启用） ============
      架构：前端只调自建后端代理 /api/chat（代理持有厂商 Key，避免 Key 进前端、规避 CORS）
@@ -1631,15 +1816,36 @@
   function clearAttachments(){ ATTACHMENTS.forEach(function(a){ if(a.url) URL.revokeObjectURL(a.url); }); ATTACHMENTS=[]; renderAttachments(); }
   function formatBytes(b){ if(!b) return '0 B'; const u=['B','KB','MB','GB']; let i=0; while(b>=1024&&i<u.length-1){ b/=1024; i++; } return b.toFixed(1)+' '+u[i]; }
   function getAttachContext(){ if(!ATTACHMENTS.length) return ''; return '[已附加：'+ATTACHMENTS.map(function(a){ return a.name+'（'+formatBytes(a.size)+'）'; }).join('，')+']'; }
+
+  // ===== 知识库向量化检索：对话引用知识库时注入相关片段（RAG）=====
+  function detectKbRef(txt){
+    const m = String(txt||'').match(/\[引用知识库[:：]\s*([^\]]+)\]/);
+    if(m) return m[1].trim();
+    if(currentSkillKb && currentSkillKb!=='软件工坊') return currentSkillKb; // 已切换到非演示库
+    return null;
+  }
+  async function retrieveKbContext(query, kbName){
+    if(!sb||!currentUser||!kbName) return '';
+    const kb = KB_LIST.find(function(k){ return k.name===kbName && k.id!=='demo' && !String(k.id).startsWith('__'); });
+    if(!kb) return '';
+    let rows = null;
+    try{
+      const emb = await kbEmbed(query);
+      if(emb && emb.length) rows = await searchKbChunks(emb, kb.id, 4);
+    }catch(e){ rows = null; }
+    if(!rows || !rows.length) rows = await searchKbChunksKeyword(query, kb.id, 4);
+    if(!rows || !rows.length) return '';
+    return '\n\n[知识库「'+kbName+'」相关片段]\n' + rows.map(function(r){ return '• '+(r.content||''); }).join('\n');
+  }
   function startVoice(){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ toast('当前浏览器不支持语音输入'); return; } if(IS_RECORDING){ stopVoice(); return; } VOICE_REC=new SR(); VOICE_REC.lang='zh-CN'; VOICE_REC.continuous=true; VOICE_REC.interimResults=true; VOICE_REC.onstart=function(){ IS_RECORDING=true; document.getElementById('voice-bar').classList.add('show'); toast('请开始说话'); }; VOICE_REC.onresult=function(e){ let t=''; for(let i=e.resultIndex;i<e.results.length;i++){ t+=e.results[i][0].transcript; } if(currentInputEl){ currentInputEl.value=(currentInputEl.value||'')+t; } }; VOICE_REC.onerror=function(e){ toast('语音识别失败：'+e.error); stopVoice(); }; VOICE_REC.onend=function(){ stopVoice(); }; try{ VOICE_REC.start(); }catch(err){ toast('无法启动录音：'+err.message); } }
   function stopVoice(){ IS_RECORDING=false; const bar=document.getElementById('voice-bar'); if(bar) bar.classList.remove('show'); if(VOICE_REC){ try{ VOICE_REC.stop(); }catch(e){} VOICE_REC=null; } }
   function bindConvEvents(){ ['lessonConv','wsConv','agentConv'].forEach(function(id){ const el=document.getElementById(id); if(!el) return; el.ondragover=function(e){ e.preventDefault(); el.style.outline='2px dashed var(--primary)'; }; el.ondragleave=function(e){ el.style.outline=''; }; el.ondrop=function(e){ e.preventDefault(); el.style.outline=''; const files=e.dataTransfer&&e.dataTransfer.files; if(files&&files.length){ handleFiles(files); toast('已拖拽添加 '+files.length+' 个附件'); } }; el.onpaste=function(e){ const files=e.clipboardData&&e.clipboardData.files; if(files&&files.length){ e.preventDefault(); handleFiles(files); toast('已粘贴添加 '+files.length+' 个附件'); } }; }); }
   function openKbSelectPanel(){ const layer=document.getElementById('kb-select-layer'); if(layer){ layer.classList.add('show'); renderKbSelect(''); } }
   function closeKbSelect(){ const layer=document.getElementById('kb-select-layer'); if(layer) layer.classList.remove('show'); }
-  function renderKbSelect(q){ const panel=document.getElementById('kb-select-panel'); if(!panel) return; const filtered=KB.filter(function(k){ return !q || k.name.toLowerCase().indexOf(q.toLowerCase())>=0 || k.type.indexOf(q)>=0; }); panel.innerHTML='<div class="head"><h4>从知识库插入</h4><input placeholder="搜索知识库..." value="'+q.replace(/"/g,'&quot;')+'" oninput="renderKbSelect(this.value)" /><button class="btn-ghost" onclick="closeKbSelect()">关闭</button></div>' +'<div class="body">'+filtered.map(function(k){ const idx=KB.indexOf(k); return '<div class="kb-item" id="kb-item-'+idx+'" data-idx="'+idx+'" onclick="toggleKbDetail('+idx+')">'+'<div class="row"><span class="chip teal">'+k.type+'</span><span class="name">'+k.name+'</span><span class="meta">'+k.status+' · '+k.date+'</span></div>'+'<div class="chunks" id="kb-chunks-'+idx+'">'+(k.chunks||[]).map(function(c){return '<div class="chunk">• '+c+'</div>';}).join('')+'</div></div>'; }).join('')+'</div>' +'<div class="foot"><button class="btn-ghost" onclick="importKbFromFile()">＋ 导入本地知识库文件</button><button class="btn-primary" onclick="insertKbRef()">插入引用</button></div>'; }
-  function toggleKbDetail(idx){ const item=document.getElementById('kb-item-'+idx); if(!item) return; const was=item.classList.contains('on'); document.querySelectorAll('.kb-item').forEach(function(el){ el.classList.remove('on'); }); if(!was) item.classList.add('on'); }
+  function renderKbSelect(q){ const panel=document.getElementById('kb-select-panel'); if(!panel) return; const all=Object.keys(KB_DOC_BY_ID).map(function(k){ return KB_DOC_BY_ID[k]; }); const filtered=all.filter(function(d){ return !q || (d.name||'').toLowerCase().indexOf(q.toLowerCase())>=0 || (d.type||'').indexOf(q)>=0; }); panel.innerHTML='<div class="head"><h4>从知识库插入</h4><input placeholder="搜索知识库..." value="'+q.replace(/"/g,'&quot;')+'" oninput="renderKbSelect(this.value)" /><button class="btn-ghost" onclick="closeKbSelect()">关闭</button></div>' +'<div class="body">'+filtered.map(function(d){ return '<div class="kb-item" id="kb-item-'+d.id+'" data-id="'+d.id+'" onclick="toggleKbDetail(\''+d.id+'\')">'+'<div class="row"><span class="chip teal">'+d.type+'</span><span class="name">'+d.name+'</span><span class="meta">'+(d.status||'')+' · '+(d.date||'')+'</span></div>'+'<div class="chunks" id="kb-chunks-'+d.id+'">'+(d.chunks||[]).map(function(c){return '<div class="chunk">• '+c+'</div>';}).join('')+'</div></div>'; }).join('')+'</div>' +'<div class="foot"><button class="btn-ghost" onclick="importKbFromFile()">＋ 导入本地知识库文件</button><button class="btn-primary" onclick="insertKbRef()">插入引用</button></div>'; }
+  function toggleKbDetail(id){ const item=document.getElementById('kb-item-'+id); if(!item) return; const was=item.classList.contains('on'); document.querySelectorAll('.kb-item').forEach(function(el){ el.classList.remove('on'); }); if(!was) item.classList.add('on'); }
   function insertKbRef(){ const item=document.querySelector('.kb-item.on'); if(!item){ toast('请先选择一个知识库'); return; } const name=item.querySelector('.name').textContent; currentSkillKb=name; document.querySelectorAll('.bar-pill .txt').forEach(function(e){e.textContent=name;}); if(currentInputEl){ currentInputEl.value=(currentInputEl.value?currentInputEl.value+' ':'')+'[引用知识库：'+name+'] '; currentInputEl.focus(); } closeKbSelect(); toast('已插入知识库引用：'+name); }
-  function importKbFromFile(){ const f=document.createElement('input'); f.type='file'; f.accept='.md,.pdf,.docx,.txt'; f.onchange=function(e){ const file=e.target.files[0]; if(!file) return; const name=file.name; const chunks=['已导入文件：'+name,'文件大小：'+formatBytes(file.size),'状态：待向量化（演示）']; KB.push({name:name,type:'本地导入',date:new Date().toISOString().slice(0,10),status:'待向量化',chunks:chunks,refs:['我的资料']}); renderKbSelect(''); toast('已导入本地知识库：'+name); }; f.click(); }
+  function importKbFromFile(){ const f=document.createElement('input'); f.type='file'; f.accept='.md,.pdf,.docx,.txt'; f.onchange=function(e){ const file=e.target.files[0]; if(!file) return; const name=file.name; const chunks=['已导入文件：'+name,'文件大小：'+formatBytes(file.size),'状态：待向量化（演示）']; const doc={id:'u'+Date.now()+Math.floor(Math.random()*1000), name:name, type:'本地导入', date:new Date().toISOString().slice(0,10), status:'待向量化', chunks:chunks, refs:['我的资料']}; if(sb && currentUser && ACTIVE_KB && ACTIVE_KB!=='demo' && !String(ACTIVE_KB).startsWith('__')){ addKbDoc(ACTIVE_KB, name, (name.split('.').pop()||'doc').toLowerCase()); } else { KB_DEMO_DOCS.unshift(doc); KB_DOCS_BY['demo']=KB_DEMO_DOCS; } KB_DOC_BY_ID[doc.id]=doc; renderKbSelect(''); toast('已导入本地知识库：'+name); }; f.click(); }
   function toggleModelMenu(el){ const models=[{n:'Hy3',d:'本地演示模型',tag:'演示'},{n:'GPT-4o',d:'OpenAI · 最强推理',tag:'真实'},{n:'Claude 3.5',d:'Anthropic · 长文本',tag:'真实'},{n:'DeepSeek-V3',d:'深度求索 · 中文教育',tag:'真实'},{n:'Qwen-Max',d:'阿里通义 · 数学代码',tag:'真实'},{n:'Kimi',d:'月之暗面 · 长文本',tag:'真实'}]; showBarPop(el,'model', models.map(function(m){ const real=m.tag==='真实'; return {label:'<b>'+m.n+'</b><span style="color:var(--ink3);font-size:11px;margin-left:6px">'+m.d+'</span><span class="chip '+(real?'teal':'gray')+'" style="margin-left:6px;font-size:10px;padding:1px 6px">'+m.tag+'</span>',ico:currentModel===m.n?'✓':'',act:"selectModel('"+m.n+"')"};})); }
   function selectModel(name){ currentModel=name; document.querySelectorAll('.bar-drop.model .txt').forEach(function(e){e.textContent=name;}); const cfg=LLM_CONFIG[name]; if(cfg && cfg.real){ toast('已切换：'+name+'（真实模型 · '+(LLM_REAL?'已连接后端代理':'需部署 /api/chat 代理后启用')+'）'); } else { toast('已切换：'+name+'（本地演示模型）'); } }
   function showBarPop(anchor, kind, items){
@@ -1693,7 +1899,17 @@
   const PM_ALL=[]; Object.keys(PROMPT_LIB).forEach(function(c){ PROMPT_LIB[c].forEach(function(t){ PM_ALL.push({cat:c,text:t}); }); });
   let MY_PROMPTS=(function(){ try{ return JSON.parse(localStorage.getItem('myPrompts')||'[]'); }catch(e){ return []; } })();
   let pmCat='全部';
-  function persistPrompts(){ try{ localStorage.setItem('myPrompts', JSON.stringify(MY_PROMPTS)); }catch(e){} }
+  function persistPrompts(){
+    try{ localStorage.setItem('myPrompts', JSON.stringify(MY_PROMPTS)); }catch(e){}
+    if(sb && currentUser){
+      MY_PROMPTS.forEach(function(p){ if(!p.id){ addPrompt(p.text).then(function(r){ if(r) p.id=r.id; }); } });
+    }
+  }
+  async function loadMyPrompts(){
+    if(!sb || !currentUser) return;
+    const list=await loadPrompts();
+    if(list){ MY_PROMPTS = list.map(function(p){ return {id:p.id, text:p.text}; }); renderPromptPanel(); }
+  }
   function escapeHtml(x){ return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function openPromptLib(el){
     const layer=document.getElementById('prompt-layer'); const panel=document.getElementById('prompt-panel');
@@ -1736,9 +1952,9 @@
     el.value=text; el.focus(); try{ el.setSelectionRange(text.length,text.length); }catch(e){}
     closePromptLib(); toast('已填入提示词，可补充具体信息后发送');
   }
-  function favPrompt(i){ const p=PM_ALL[i]; if(!p) return; if(MY_PROMPTS.some(function(x){return x.text===p.text;})){ toast('该提示词已在我的收藏中'); return; } MY_PROMPTS.push({text:p.text}); persistPrompts(); renderPromptPanel(); toast('已收藏到「我的提示词」'); }
+  async function favPrompt(i){ const p=PM_ALL[i]; if(!p) return; if(MY_PROMPTS.some(function(x){return x.text===p.text;})){ toast('该提示词已在我的收藏中'); return; } const item={text:p.text}; if(sb&&currentUser){ const r=await addPrompt(p.text); if(r) item.id=r.id; } MY_PROMPTS.push(item); persistPrompts(); renderPromptPanel(); toast('已收藏到「我的提示词」'); }
   function addMyPrompt(){ const el=document.getElementById('pm-new'); if(!el) return; const v=el.value.trim(); if(!v){ toast('请输入提示词内容'); return; } if(MY_PROMPTS.some(function(x){return x.text===v;})){ toast('该提示词已存在'); return; } MY_PROMPTS.push({text:v}); persistPrompts(); el.value=''; renderPromptPanel(); toast('已保存为我的提示词'); }
-  function delMyPrompt(i){ MY_PROMPTS.splice(i,1); persistPrompts(); renderPromptPanel(); }
+  async function delMyPrompt(i){ const p=MY_PROMPTS[i]; if(!p) return; if(p.id&&sb){ await deletePrompt(p.id); } MY_PROMPTS.splice(i,1); persistPrompts(); renderPromptPanel(); }
 
 
   function openAgent(name){
@@ -1756,6 +1972,8 @@
     if(name==='批改助手'){ renderPending(); }
     browse.style.display='none'; detail.style.display='block';
     fitFrame(document.getElementById('f-agent-hub'));
+    chatState.agent.id=null;   // 切换智能体：重置会话跟踪，按新 agent 加载/新建
+    loadChatInto(name, document.getElementById('agentConv'), chatState.agent, '<div class="bubble ai">你好，我是'+name+'。告诉我你的需求，我来协助你。</div>');
     bindConvEvents();
   }
   let PENDING = [
@@ -1819,88 +2037,209 @@
     d.style.display = (d.style.display === 'none') ? 'block' : 'none';
   }
   function pickKbFile(){ document.getElementById('kb-file').click(); }
-  function onFile(input){
-    const files = [...input.files];
-    const lib = (document.querySelector('#t-ag-kb .kb-item.active')||{}).dataset ? document.querySelector('#t-ag-kb .kb-item.active').dataset.lib : '';
-    const main = document.querySelector('#t-ag-kb .col-main .card');
-    const cnt = files.length || 1;
-    for(let k=0;k<cnt;k++){
-      const fname = files.length ? files[k].name : '新上传资料_' + (KB.length+1) + '.docx';
-      const ext = (fname.split('.').pop()||'doc').toLowerCase();
-      const idx = KB.length;
-      KB.push({name:fname, type:ext, date:'刚刚', status:'处理中', chunks:['文件已接收，正在解析与向量化…'], refs:['备课助手']});
-      const row = document.createElement('div');
-      row.className = 'doc-row clickable';
-      row.id = 'doc-' + idx;
-      row.setAttribute('data-lib', lib ? (lib + ' 4') : '4');
-      row.onclick = (function(n){ return function(){ showDoc(n); }; })(idx);
-      row.innerHTML = '<div class="doc-ico"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><use href="#ic-doc"/></svg></div>'
-        + '<div class="doc-meta"><b>' + fname + '</b><p>' + ext + ' · 处理中 · 刚刚</p></div>'
-        + '<span class="chip honey">处理中</span>';
-      main.insertBefore(row, main.firstChild);
-    }
-    bindDocActions();
-    const t = document.getElementById('kb-total'); if(t) t.textContent = String(KB.length);
-    input.value = '';
-    document.getElementById('kb-drop').style.display = 'none';
-    showDoc(KB.length - 1);
-  }
 
-  const KB=[
-    {name:'《春》教学设计.docx',type:'教案',date:'2026-07-12',status:'已向量化',
+  // ======== 知识库：演示态 / 云端态（库 → 文档 层级） ========
+  const KB_DEMO_DOCS = [
+    {id:'d0', name:'《春》教学设计.docx', type:'教案', size:'1.2 MB', date:'2026-07-12', status:'已向量化',
      chunks:['教学目标：体会作者情感，掌握重音与停连','教学重难点：景物描写的顺序与技法','教学过程：导入→初读→品读→小结','板书设计：春·盼春/绘春/赞春'],
      refs:['备课助手','课件生成']},
-    {name:'三年级月考卷.pdf',type:'试卷',date:'2026-07-10',status:'已向量化',
+    {id:'d1', name:'三年级月考卷.pdf', type:'试卷', size:'2.4 MB', date:'2026-07-10', status:'已向量化',
      chunks:['基础知识：字词与默写','阅读理解：课内与课外','写作表达：看图写话'],
      refs:['学情分析','出题组卷']},
-    {name:'小蝌蚪找妈妈.pptx',type:'课件',date:'2026-07-08',status:'处理中',
+    {id:'d2', name:'小蝌蚪找妈妈.pptx', type:'课件', size:'8.6 MB', date:'2026-07-08', status:'处理中',
      chunks:['封面页：课题与作者','导入页：谜语激趣','生字页：蝌蚪→青蛙','小结页：科普拓展'],
      refs:['课件生成','备课助手']},
-    {name:'古诗词鉴赏素材.md',type:'素材',date:'2026-07-05',status:'已向量化',
+    {id:'d3', name:'古诗词鉴赏素材.md', type:'素材', size:'320 KB', date:'2026-07-05', status:'已向量化',
      chunks:['意象梳理：月/柳/雁','表现手法：借景抒情','主题归类：思乡/送别'],
      refs:['备课助手']},
-    {name:'班级通讯录.xlsx',type:'档案',date:'2026-06-30',status:'已向量化',
+    {id:'d4', name:'班级通讯录.xlsx', type:'档案', size:'64 KB', date:'2026-06-30', status:'已向量化',
      chunks:['学生信息：姓名/学号/座位','家长联系：电话/微信'],
      refs:['班级管理']},
-    {name:'教研组活动记录.docx',type:'教研',date:'2026-06-28',status:'已向量化',
+    {id:'d5', name:'教研组活动记录.docx', type:'教研', size:'1.1 MB', date:'2026-06-28', status:'已向量化',
      chunks:['活动纪要：新课标研讨','阶段成果：单元整体设计'],
      refs:['备课助手','学情分析']}
   ];
-  function showDoc(i){
-    document.querySelectorAll('.doc-row.clickable').forEach(r=>r.classList.remove('active'));
-    const r=document.getElementById('doc-'+i); if(r) r.classList.add('active');
-    const d=KB[i];
-    document.getElementById('kb-preview').innerHTML=
-      '<h3 style="margin:0 0 4px">'+d.name+'</h3>'+
-      '<p style="margin:0 0 14px;font-size:12px;color:var(--ink3)">'+d.type+' · '+d.date+' · '+d.status+'</p>'+
-      '<div style="font-size:13px;font-weight:600;margin-bottom:8px">内容切块</div>'+
-      d.chunks.map(c=>'<div class="kb-chunk"><span class="ci">▸</span><span>'+c+'</span></div>').join('')+
-      '<div style="font-size:13px;font-weight:600;margin:14px 0 8px">可被以下智能体引用</div>'+
-      d.refs.map(r2=>'<span class="kb-ref">'+r2+'</span>').join('')+
-      '<button class="btn-primary" style="width:100%;justify-content:center;margin-top:16px" onclick="useKbInCourseware('+i+')">加入课件素材 →</button>'
-      + '<button class="btn-ghost" style="width:100%;justify-content:center;margin-top:8px">引用到智能体</button>';
-  }
-  function selectKb(el){
-    el.parentNode.querySelectorAll('.kb-item').forEach(x=>x.classList.remove('active'));
-    el.classList.add('active');
-    const lib = el.dataset.lib;
-    const rows = document.querySelectorAll('#t-ag-kb .doc-row');
-    let first = null;
-    rows.forEach(r=>{
-      const on = !lib || (r.dataset.lib||'').split(' ').includes(lib);
-      r.style.display = on ? '' : 'none';
-      if(on && !first) first = r;
-    });
-    if(first){
-      first.classList.add('active');
-      showDoc(+first.id.replace('doc-',''));
+  let KB_LIST = [];
+  let ACTIVE_KB = null;
+  const KB_DOCS_BY = {};       // kbId -> docs[]
+  const KB_DOC_BY_ID = {};     // docId -> doc
+
+  function demoKbList(){ return [{id:'demo', name:'我的资料库', doc_count: KB_DEMO_DOCS.length}]; }
+
+  async function ensureKbLoaded(){
+    if(sb && currentUser){
+      const list = await loadKnowledgeBases();
+      KB_LIST = (list && list.length) ? list : [];
+      if(!KB_LIST.length){
+        const made = await createKnowledgeBase('我的资料库');
+        KB_LIST = made ? [made] : [{id:'__default', name:'我的资料库', doc_count:0, _virtual:true}];
+      }
     } else {
-      document.getElementById('kb-preview').innerHTML = '<p style="color:var(--ink3);font-size:13px">该知识库暂无文档</p>';
+      KB_LIST = demoKbList();
+      KB_DOCS_BY['demo'] = KB_DEMO_DOCS;
+    }
+    renderKbList();
+    if(KB_LIST.length) await selectKb(KB_LIST[0].id);
+  }
+  function renderKbList(){
+    const box = document.getElementById('kb-list'); if(!box) return;
+    box.innerHTML = KB_LIST.map(function(kb){
+      return '<div class="kb-item'+(ACTIVE_KB===kb.id?' active':'')+'" data-kb="'+kb.id+'" onclick="selectKb(\''+kb.id+'\')">'+kb.name+' <span class="n">'+kb.doc_count+'</span></div>';
+    }).join('');
+  }
+  async function selectKb(kbId){
+    ACTIVE_KB = kbId;
+    renderKbList();
+    let docs;
+    if(sb && currentUser && kbId!=='demo' && !String(kbId).startsWith('__')){
+      docs = (await loadKbDocs(kbId)).map(function(x){ return Object.assign({}, x, { date: (x.created_at||'').slice(0,10) }); });
+    } else {
+      docs = KB_DOCS_BY[kbId] || [];
+    }
+    KB_DOCS_BY[kbId] = docs;
+    docs.forEach(function(d){ KB_DOC_BY_ID[d.id]=d; });
+    renderKbDocs(docs);
+    const t = document.getElementById('kb-total'); if(t) t.textContent = String(docs.length);
+    const vec = document.getElementById('kb-vec'); if(vec) vec.textContent = String(docs.filter(function(d){return d.status==='已向量化'||d.status==='done'||d.status==='ready';}).length);
+  }
+  function renderKbDocs(docs){
+    const box = document.getElementById('kb-doc-list'); if(!box) return;
+    if(!docs.length){
+      box.innerHTML = '<div style="padding:36px;text-align:center;color:var(--ink3);font-size:13px">该知识库暂无文档，点击「＋ 上传文档」添加资料。</div>';
+      const pv = document.getElementById('kb-preview'); if(pv) pv.innerHTML='';
+      return;
+    }
+    box.innerHTML = docs.map(function(d){
+      const sizeTxt = d.size ? (' · '+d.size) : '';
+      const refTxt = d.refs ? (' · 关联 '+d.refs.join(' · ')) : '';
+      const dateTxt = d.date ? (' · '+d.date) : '';
+      const chip = (d.status==='已向量化'||d.status==='done'||d.status==='ready') ? 'green' : 'honey';
+      const stTxt = d.status || '处理中';
+      return '<div class="doc-row clickable" id="doc-'+d.id+'" onclick="showDoc(\''+d.id+'\')">'
+        + '<div class="doc-ico"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><use href="#ic-doc"/></svg></div>'
+        + '<div class="doc-meta"><b>'+d.name+'</b><p>'+d.type+sizeTxt+refTxt+dateTxt+'</p></div>'
+        + '<span class="chip '+chip+'">'+stTxt+'</span></div>';
+    }).join('');
+    showDoc(docs[0].id);
+  }
+  async function onFile(input){
+    const files = [...input.files];
+    if(!files.length) return;
+    const kbId = ACTIVE_KB;
+    if(sb && currentUser && kbId && kbId!=='demo' && !String(kbId).startsWith('__')){
+      toast('正在上传并解析 '+files.length+' 个文件…');
+      for(const f of files){ await uploadKbFile(kbId, f); }
+    } else {
+      for(const f of files){
+        const ext = (f.name.split('.').pop()||'doc').toLowerCase();
+        const id = 'u'+Date.now()+Math.floor(Math.random()*1000);
+        KB_DEMO_DOCS.unshift({id:id, name:f.name, type:ext, date:'刚刚', status:'处理中', chunks:['演示态：文件仅前端展示，未真实上传到 Storage'], refs:['备课助手']});
+      }
+      KB_DOCS_BY['demo'] = KB_DEMO_DOCS;
+      toast('演示环境：文件仅前端展示，未真实入库');
+    }
+    input.value = '';
+    document.getElementById('kb-drop').style.display = 'none';
+    if(kbId) await selectKb(kbId);
+  }
+
+  // 文本类扩展名（可直接抽取纯文本做向量化）
+  const KB_TEXT_EXT = ['txt','md','markdown','csv','json','html','htm','xml','srt','log','text'];
+  function readFileText(file){
+    return new Promise(function(resolve){
+      const r = new FileReader();
+      r.onload = function(){ resolve(r.result ? String(r.result) : ''); };
+      r.onerror = function(){ resolve(''); };
+      try{ r.readAsText(file); }catch(e){ resolve(''); }
+    });
+  }
+  function chunkText(text, size){
+    size = size || 800;
+    const paras = String(text||'').split(/\n{1,}/).map(function(s){return s.trim();}).filter(Boolean);
+    const chunks = []; let cur = '';
+    for(const p of paras){
+      if((cur + '\n' + p).length > size){ if(cur) chunks.push(cur); cur = p; }
+      else cur = cur ? (cur + '\n' + p) : p;
+    }
+    if(cur) chunks.push(cur);
+    return chunks.length ? chunks : [String(text||'').slice(0, size)];
+  }
+  // 真实上传：Storage 桶 + 文本抽取 + 切块 + 向量化 + 入库
+  async function uploadKbFile(kbId, file){
+    const ext = (file.name.split('.').pop()||'doc').toLowerCase();
+    const safeName = file.name.replace(/[^\w.\-\u4e00-\u9fa5]/g,'_');
+    const path = currentUser.id + '/kb/' + kbId + '/' + Date.now() + '_' + safeName;
+    try{
+      const { error: upErr } = await sb.storage.from('courseware').upload(path, file, { upsert:true, contentType: file.type||'application/octet-stream' });
+      if(upErr){ toast('上传失败：'+upErr.message); return; }
+    }catch(e){ toast('上传异常：'+e.message); return; }
+
+    const row = await addKbDoc(kbId, file.name, ext);
+    if(!row){ toast('元数据写入失败'); return; }
+    await updateKbDoc(row.id, { storage_path: path, size: formatBytes(file.size), status:'已入库' });
+    KB_DOC_BY_ID[row.id] = { id:row.id, kb_id:kbId, name:file.name, type:ext, status:'已入库', size:formatBytes(file.size), storage_path:path };
+
+    const text = KB_TEXT_EXT.indexOf(ext)>=0 ? await readFileText(file) : '';
+    if(text && text.trim()){
+      const chunks = chunkText(text, 800);
+      let embedded = 0;
+      for(const c of chunks){
+        let emb = null;
+        try{ emb = await kbEmbed(c); }catch(e){ console.warn('embed fail', e); }
+        await addKbChunk(kbId, row.id, c, emb);
+        if(emb) embedded++;
+      }
+      const finalStatus = embedded ? '已向量化' : '已入库';
+      await updateKbDoc(row.id, { content: text.slice(0,20000), status: finalStatus });
+      KB_DOC_BY_ID[row.id].status = finalStatus;
+      KB_DOC_BY_ID[row.id].chunks = chunks;
+      toast('已上传 '+file.name+' · '+(embedded?('已向量化 '+embedded+' 块'):'已入库（未配置向量化）'));
+    } else {
+      const st = '已上传（暂不支持解析，仅存桶）';
+      await updateKbDoc(row.id, { status: st });
+      KB_DOC_BY_ID[row.id].status = st;
+      toast('已上传到 Storage：'+file.name+'（二进制暂未解析）');
     }
   }
 
+  function showDoc(id){
+    const d = KB_DOC_BY_ID[id];
+    if(!d){ return; }
+    document.querySelectorAll('#t-ag-kb .doc-row.clickable').forEach(function(r){ r.classList.remove('active'); });
+    const r = document.getElementById('doc-'+id); if(r) r.classList.add('active');
+    const refs = d.refs || ['备课助手'];
+    const isReal = sb && currentUser && d.id && !String(d.id).startsWith('demo') && !String(d.id).startsWith('u');
+    let chunks = d.chunks;
+    const pv = document.getElementById('kb-preview');
+    const renderPreview = function(list){
+      const cs = (list && list.length) ? list : ['文档已入库，内容切块将在解析完成后展示。'];
+      pv.innerHTML =
+        '<h3 style="margin:0 0 4px">'+escapeChatHtml(d.name)+'</h3>'
+        + '<p style="margin:0 0 14px;font-size:12px;color:var(--ink3)">'+(d.type||'')+' · '+(d.size||'')+' · '+(d.status||'')+'</p>'
+        + '<div style="font-size:13px;font-weight:600;margin-bottom:8px">内容切块</div>'
+        + cs.map(function(c){return '<div class="kb-chunk"><span class="ci">▸</span><span>'+escapeChatHtml(c)+'</span></div>';}).join('')
+        + '<div style="font-size:13px;font-weight:600;margin:14px 0 8px">可被以下智能体引用</div>'
+        + refs.map(function(r2){return '<span class="kb-ref">'+r2+'</span>';}).join('')
+        + '<button class="btn-primary" style="width:100%;justify-content:center;margin-top:16px" onclick="useKbInCourseware(\''+d.id+'\')">加入课件素材 →</button>'
+        + '<button class="btn-ghost" style="width:100%;justify-content:center;margin-top:8px">引用到智能体</button>';
+    };
+    if(chunks){ renderPreview(chunks); }
+    else if(isReal){
+      renderPreview(['正在加载切块内容…']);
+      loadKbDocChunks(d.id).then(function(list){ if(list && list.length) renderPreview(list); else renderPreview(['该文档暂无文本切块（可能为不支持解析的二进制文件，原文已存于 Storage）。']); });
+    } else {
+      renderPreview(['文档已入库，内容切块将在解析完成后展示。']);
+    }
+  }
+  // 从 kb_chunks 拉取某文档的全部切块（按创建顺序）
+  async function loadKbDocChunks(docId){
+    if(!sb) return [];
+    const { data, error } = await sb.from('kb_chunks').select('content').eq('doc_id', docId).order('created_at',{ascending:true});
+    if(error || !data) return [];
+    return data.map(function(x){ return x.content; });
+  }
+
   // 知识库：新建知识库（命名弹窗 + 动态入库）
-  let __kbSeq = 5;
   function openKbCreate(){
     if(document.getElementById('kb-create-overlay')) return;
     const ov = document.createElement('div');
@@ -1921,21 +2260,21 @@
   function closeKbCreate(){
     var ov = document.getElementById('kb-create-overlay'); if(ov) ov.remove();
   }
-  function confirmKbCreate(){
+  async function confirmKbCreate(){
     var i = document.getElementById('kb-new-name'); if(!i) return;
     var name = (i.value||'').trim();
     if(!name){ i.focus(); i.style.borderColor='#e23'; return; }
-    var lib = 'lib' + (__kbSeq++);
-    var list = document.querySelector('#t-ag-kb .kb-list');
-    var item = document.createElement('div');
-    item.className = 'kb-item';
-    item.dataset.lib = lib;
-    item.onclick = function(){ selectKb(this); };
-    item.innerHTML = name + ' <span class="n">0</span>';
-    list.appendChild(item);
-    closeKbCreate();
-    selectKb(item);
-    toast('已新建知识库：' + name);
+    if(sb && currentUser){
+      const kb = await createKnowledgeBase(name);
+      if(kb){ KB_LIST.push(kb); renderKbList(); closeKbCreate(); await selectKb(kb.id); toast('已新建知识库并同步云端：'+name); }
+      else { toast('创建失败，请检查网络或 Supabase 配置'); closeKbCreate(); }
+    } else {
+      const id = 'demo'+Date.now();
+      KB_LIST.push({id:id, name:name, doc_count:0});
+      KB_DOCS_BY[id] = [];
+      renderKbList(); closeKbCreate(); await selectKb(id);
+      toast('演示环境：已新建本地知识库（未同步云端）');
+    }
   }
 
   // ======== 知识库 ⇄ 课件 联通 ========
@@ -1943,49 +2282,40 @@
   function renderPptSources(){
     const box = document.getElementById('ppt-sources'); if(!box) return;
     if(!pptSources.length){ box.innerHTML = '<span class="src-empty">尚未引用知识库素材，点击右侧按钮从知识库选择。</span>'; return; }
-    box.innerHTML = pptSources.map(s=>'<span class="src-chip">'+s.name+'<span class="x" onclick="removeSource('+s.idx+')">×</span></span>').join('');
+    box.innerHTML = pptSources.map(function(s){return '<span class="src-chip">'+s.name+'<span class="x" onclick="removeSource(\''+s.id+'\')">×</span></span>';}).join('');
   }
-  function addSourceToPPT(idx){
-    if(pptSources.some(s=>s.idx===idx)){ toast('该素材已在课件来源中'); return; }
-    const d = KB[idx]; if(!d) return;
-    pptSources.push({idx:idx, name:d.name, type:d.type});
+  function addSourceToPPT(id){
+    if(pptSources.some(function(s){return s.id===id;})){ toast('该素材已在课件来源中'); return; }
+    const d = KB_DOC_BY_ID[id]; if(!d) return;
+    pptSources.push({id:id, name:d.name, type:d.type});
     renderPptSources();
     toast('已加入课件素材：'+d.name);
   }
-  function removeSource(idx){ pptSources = pptSources.filter(s=>s.idx!==idx); renderPptSources(); }
-  function useKbInCourseware(idx){
-    addSourceToPPT(idx);
+  function removeSource(id){ pptSources = pptSources.filter(function(s){return s.id!==id;}); renderPptSources(); }
+  function useKbInCourseware(id){
+    addSourceToPPT(id);
     showFrame('f-lesson-hub');
     switchTab('f-lesson-hub','t-courseware');
     toast('已跳转课件制作，素材已就绪');
   }
-  function bindDocActions(){
-    document.querySelectorAll('#t-ag-kb .doc-row').forEach(r=>{
-      if(r.querySelector('.doc-act')) return;
-      const n = +r.id.replace('doc-',''); if(isNaN(n)) return;
-      const b = document.createElement('button');
-      b.className='doc-act';
-      b.innerHTML='<svg viewBox="0 0 24 24"><use href="#ic-slides"/></svg>课件';
-      b.onclick=(e)=>{ e.stopPropagation(); addSourceToPPT(n); };
-      r.appendChild(b);
-    });
-  }
   function openKbPicker(){
     const layer=document.getElementById('modal-layer');
     const list=document.getElementById('kb-pick-list');
-    list.innerHTML = KB.map((d,i)=>{
-      const on = pptSources.some(s=>s.idx===i);
+    const docs = Object.keys(KB_DOC_BY_ID).map(function(k){ return KB_DOC_BY_ID[k]; });
+    if(!docs.length){ list.innerHTML = '<div style="padding:24px;color:var(--ink3);font-size:13px">知识库暂无素材，请先在「智能体 Hub · 知识库」上传文档。</div>'; layer.classList.add('show'); return; }
+    list.innerHTML = docs.map(function(d){
+      const on = pptSources.some(function(s){return s.id===d.id;});
       const ic = d.type==='课件'?'ic-slides':d.type==='试卷'?'ic-doc':d.type==='素材'?'ic-edit':d.type==='档案'?'ic-grid':d.type==='教研'?'ic-user':'ic-book';
-      return '<div class="kb-pick-row'+(on?' on':'')+'" data-i="'+i+'" onclick="toggleKbPick(this)">'
+      return '<div class="kb-pick-row'+(on?' on':'')+'" data-id="'+d.id+'" onclick="toggleKbPick(this)">'
         + '<div class="doc-ico"><svg viewBox="0 0 24 24"><use href="#'+ic+'"/></svg></div>'
-        + '<div class="doc-meta"><b>'+d.name+'</b><p>'+d.type+' · '+d.date+' · '+d.status+'</p></div>'
+        + '<div class="doc-meta"><b>'+d.name+'</b><p>'+d.type+' · '+(d.date||'')+' · '+(d.status||'')+'</p></div>'
         + '<span class="pm">'+(on?'✓':'+')+'</span></div>';
     }).join('');
     layer.classList.add('show');
   }
   function toggleKbPick(el){ el.classList.toggle('on'); el.querySelector('.pm').textContent = el.classList.contains('on') ? '✓' : '+'; }
   function confirmKbPicker(){
-    document.querySelectorAll('#kb-pick-list .kb-pick-row.on').forEach(r=> addSourceToPPT(+r.dataset.i));
+    document.querySelectorAll('#kb-pick-list .kb-pick-row.on').forEach(function(r){ addSourceToPPT(r.dataset.id); });
     closeKbPicker(); toast('已导入选中素材到课件');
   }
   function closeKbPicker(){ const l=document.getElementById('modal-layer'); if(l) l.classList.remove('show'); }
@@ -2075,7 +2405,7 @@
   }
 
   // ======== 学情中心：班级切换 + 导出 ========
-  const CLASS_DATA = {
+  let CLASS_DATA = {
     '三年级(2)班':{avg:'87.5',pass:'96%',exc:'42%',active:'28/32',
       dAvg:'↑ 2.3 较上月',dPass:'↑ 1.0 较上月',dExc:'↑ 5.0 较上月',dActive:'↑ 3 人 较上周',
       bars:[['90-100',19,'6 人'],['80-89',44,'14 人'],['70-79',25,'8 人'],['60-69',9,'3 人'],['<60',3,'1 人']],
@@ -2097,7 +2427,7 @@
       masters:[['识字与写字',88,'#6BA8A0','green'],['朗读与背诵',80,'#D4A574','honey'],['口语交际',73,'#D4A574','honey'],['阅读理解',68,'#C99996','rose'],['写作表达',58,'#C99996','rose']],
       students:[['许','许晴','阅读面宽，表达流畅','green','良好'],['何','何宇','单位换算易错','teal','可干预'],['吕','吕岩','习作缺乏细节','rose','待关注'],['施','施雅','课堂发言积极','green','良好']]}
   };
-  const REPORT_DATA = {
+  let REPORT_DATA = {
     '三年级(2)班':{avg:'86.5',pass:'94%',active:'88%',count:42,dAvg:'↑ 3.2',dPass:'↑ 1%',dAct:'↑ 5%',
       bars:[['90-100',50,'8 人'],['80-89',100,'16 人'],['70-79',69,'11 人'],['60-69',31,'5 人'],['<60',13,'2 人']],
       weak:['分数加减法','应用题审题','单位换算','几何直观'],layers:{top:12,mid:24,low:6}},
@@ -2117,6 +2447,85 @@
     '本学期':{date:'2026-07-14',suffix:'较期初'}
   };
   let curClass='三年级(2)班', curTime='近一月';
+  async function ensureAnalyticsLoaded(){
+    if(!sb || !currentUser) return; // 演示态保留静态 demo
+    const rows=await loadAnalyticsReports();
+    if(!rows || !rows.length) return;
+    rows.forEach(function(r){
+      const c=r.class_name, d=r.data||{};
+      if(d.overview) CLASS_DATA[c]=d.overview;
+      if(d.report) REPORT_DATA[c]=d.report;
+    });
+    rows.forEach(function(r){ if(r.class_name) appendClassOptions(r.class_name); });
+    if(CLASS_DATA[curClass]) renderOverview(curClass);
+    if(REPORT_DATA[curClass]) renderReport(curClass, curTime);
+  }
+  function appendClassOptions(cls){
+    const m=document.getElementById('an-class-menu');
+    if(m && ![].slice.call(m.querySelectorAll('.pop-item')).some(function(x){return x.textContent.trim()===cls;})){
+      const it=document.createElement('div'); it.className='pop-item'; it.textContent=cls;
+      it.setAttribute('onclick',"pickClass('"+cls+"',this)");
+      m.appendChild(it);
+    }
+    const pg=document.querySelector('#t-an-report .pill-group');
+    if(pg && ![].slice.call(pg.querySelectorAll('.filter-pill')).some(function(x){return x.textContent.trim()===cls.replace('(',' ').replace(')','');})){
+      const b=document.createElement('button'); b.className='filter-pill'; b.textContent=cls.replace('(',' ').replace(')','');
+      b.setAttribute('onclick',"selectReportClass('"+cls+"',this)");
+      pg.appendChild(b);
+    }
+  }
+  async function saveCurrentAnalytics(){
+    if(!sb || !currentUser){ toast('请先登录后再保存到云端'); return; }
+    const c=curClass;
+    const payload={ overview:CLASS_DATA[c]||null, report:REPORT_DATA[c]||null };
+    toast('正在保存到云端…');
+    const res=await saveAnalyticsReport(c, payload);
+    if(res) toast('已保存「'+c+'」学情到云端');
+    else toast('保存失败，请检查 Supabase 配置');
+  }
+
+  // ===== AI 学情分析：基于真实班级数据生成并自动落库 =====
+  let _analyticsClass = null;
+  function localClassAnalysis(cls){
+    const d = CLASS_DATA[cls]; if(!d) return '暂无数据，无法分析。';
+    const weak = d.masters.filter(function(m){ return m[3]==='rose'||m[3]==='honey'; }).map(function(m){ return m[0]+'（'+m[1]+'%）'; });
+    const warn = d.students.filter(function(s){ return s[4]==='待关注'||s[4]==='可干预'; }).map(function(s){ return s[1]; });
+    const good = d.students.filter(function(s){ return s[4]==='良好'; }).map(function(s){ return s[1]; });
+    return '【'+cls+' · AI 学情分析（本地模型）】\n'
+      + '① 薄弱点归因：'+(weak.length? weak.join('、') : '无明显短板')+' 低于班级均值，建议降速精讲 + 当堂巩固。\n'
+      + '② 预警名单：'+(warn.length? warn.join('、') : '暂无')+'，建议一对一辅导并跟踪作业订正。\n'
+      + '③ 分层建议：待提升组补基础、中等组练迁移、优秀组（'+(good.join('、')||'—')+'）做拓展探究。\n'
+      + '④ 家长摘要：孩子近期整体平稳，'+(weak[0]? ('在「'+weak[0]+'」上可多陪伴练习') : '各科较均衡')+'，感谢家校配合。';
+  }
+  async function generateClassAnalysis(cls){
+    const d = CLASS_DATA[cls]; if(!d) return;
+    const panel = document.getElementById('an-ai-report');
+    if(panel) panel.innerHTML = '<span class="thinking"><i></i><i></i><i></i></span> AI 正在分析「'+cls+'」…';
+    const prompt = '你是资深学情分析师。以下是「'+cls+'」的班级数据：\n'
+      + '平均分 '+d.avg+'，及格率 '+d.pass+'，优秀率 '+d.exc+'，本周活跃 '+d.active+'。\n'
+      + '学科掌握度：'+d.masters.map(function(m){ return m[0]+' '+m[1]+'%'; }).join('，')+'。\n'
+      + '需关注学生：'+d.students.filter(function(s){ return s[4]==='待关注'||s[4]==='可干预'; }).map(function(s){ return s[1]+'（'+s[2]+'）'; }).join('；')+'。\n'
+      + '请输出四部分：①薄弱点归因 ②预警名单 ③分层教学建议 ④给家长的一句话摘要。用中文、分点、简洁。';
+    let full = '';
+    _analyticsClass = cls;
+    await callLLM({
+      agent:'__anAI__', model: currentModel, prompt: prompt,
+      onToken: function(t){ full += t; if(panel) panel.textContent = full; },
+      onError: function(e){ if(panel) panel.innerHTML = '⚠️ 真实模型调用失败（'+e.message+'），已回退本地分析。'; },
+      onDone: async function(){
+        if(!REPORT_DATA[cls]) REPORT_DATA[cls] = {};
+        REPORT_DATA[cls].ai = full;
+        if(sb && currentUser){
+          try{
+            const res = await saveAnalyticsReport(cls, { overview: CLASS_DATA[cls], report: REPORT_DATA[cls] });
+            toast(res ? ('AI 学情分析已生成并自动保存到云端 · '+cls) : '分析已生成，但云端保存失败');
+          }catch(e){ toast('分析已生成，保存失败：'+e.message); }
+        } else {
+          toast('AI 学情分析已生成（演示态：未登录，仅本机展示）');
+        }
+      }
+    });
+  }
   function renderOverview(cls){
     const d=CLASS_DATA[cls]; if(!d) return; curClass=cls;
     const c=document.getElementById('an-crumb'); if(c) c.innerHTML=cls+' · 班级学情';
@@ -2159,6 +2568,8 @@
       '<div class="bd-item"><span>优等生</span><b>'+d.layers.top+' 名</b></div>'+
       '<div class="bd-item"><span>中等生</span><b>'+d.layers.mid+' 名</b></div>'+
       '<div class="bd-item"><span>待提升</span><b>'+d.layers.low+' 名</b></div>';
+    const aiP=document.getElementById('an-ai-report');
+    if(aiP){ if(REPORT_DATA[cls] && REPORT_DATA[cls].ai){ aiP.textContent=REPORT_DATA[cls].ai; } }
   }
   function selectReportClass(cls, el){
     el.closest('.pill-group').querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
@@ -2235,9 +2646,7 @@
     }
   }
 
-  bindDocActions();
   renderPptSources();
-  showDoc(0);
 
   // 初始
   renderOverview('三年级(2)班');
@@ -2280,6 +2689,7 @@ function thinkingBubble(conv){
   conv.appendChild(b); conv.scrollTop=conv.scrollHeight; return b;
 }
 function buildAgentReply(name,txt){
+  if(name==='__anAI__' && _analyticsClass){ return localClassAnalysis(_analyticsClass); }
   var c=getCtx(name), intent=detectIntent(txt), html='';
   var m=txt.match(/[《「](.+?)[》」]/); if(m) c.topic=m[1];
   var topic=c.topic||'本单元';
